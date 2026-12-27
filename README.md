@@ -1,10 +1,21 @@
 # Rush no Mid
 
+![Capa do Rush no Mid](screenshots/capa.png)
+
 Jogo de tiro no navegador, com campeões e habilidades, feito em three.js. Roda no celular e no PC e, por enquanto, só contra bots.
 
 **Modos:** clássico com cristal, mata-mata em equipe, todos contra todos, corrida armada e Battle Royale (beta), sozinho, em dupla ou em esquadrão.
 
 **Mapas:** Selva do Mid, Vila do Deserto, Pico Gelado e a ilha do Battle Royale.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Tiroteio na Selva do Mid](screenshots/1-tiroteio-selva.png) | ![Dragão da ilha](screenshots/2-dragao.png) |
+| ![Balão do Battle Royale](screenshots/3-balao.png) | ![Meteoro na Vila do Deserto](screenshots/4-meteoro-deserto.png) |
+| ![Paraquedas sobre a ilha](screenshots/5-paraquedas.png) | ![Buraco negro no Pico Gelado](screenshots/6-buraco-negro-neve.png) |
+| ![Mira com red dot](screenshots/7-red-dot.png) | ![Menu](screenshots/8-menu.png) |
 
 ## Jogar
 

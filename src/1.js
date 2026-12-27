@@ -25,7 +25,7 @@ const ITENS={
 };
 // acessórios valem para todas as armas que a pessoa carrega
 const ACE={
-  reddot:{n:'Red dot',preco:300,d:'Aproxima e junta os tiros ao mirar. Não vai em arma com luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
+  reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar (botão direito no PC) e junta os tiros. Não vai em arma com luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
   tracante:{n:'Traçante',preco:250,d:'Rastro verde que marca quem você acerta, até atrás da parede',i:'M3 21L14 10M8 21l4-4M3 16l4-4M14 10l1-5 6-2-2 6z'},
   sil:{n:'Silenciador',preco:400,d:'Tiro abafado, e atirar de dentro do mato não entrega você',i:'M3 9h12v6H3zM15 10.500h6M15 13.500h6M6 9v6M9 9v6M12 9v6'},
   pente:{n:'Pente estendido',preco:500,d:'30% mais bala no pente',i:'M8 3h7l2 17-7 1zM9 8h6M10 12h6M10 16h6'},
