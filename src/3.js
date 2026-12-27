@@ -143,9 +143,9 @@ function tiro(c){
   c.tc=60/w.rpm/(c.sobre>0?1.6:1);c.tiroT=S.agora;c.invis=c.prot=0;if(w.melee)c.golpe=1;else c.recuo=1;
   if(w.melee){c.gesto=.4;SOM.peixeira(c);let m=null,md=w.melee;for(const e of inimigos(c)){const d=dist(c,e);if(d<md&&abs(ang(atan2(c.x-e.x,c.z-e.z)-c.yaw))<.8){m=e;md=d}}
     if(m){const co=abs(ang(m.yaw-c.yaw))<1;dano(m,co&&!m.monstro?230:w.dano,c,{cab:co,w:'peixeira'})}else{for(const t of Tr)if(t.time!==c.time&&dist(t,c)<2.3)danoTropa(t,60,c);for(const t of TORRES)if(t.hp>0&&t.time!==c.time&&dist(t,c)<3)danoTorre(t,40,c)}return true}
-  c.mun[c.arma]--;const y0=olhoY(c),o=V(c.x,y0,c.z),mv=hypot(c.vx,c.vz)/5.5,zoom=(c.mira||c.bot)&&w.mira,ponto=c.mira&&miraDe(c)===3,tra=c.ace.tracante,cor=tra?c.time?0xff4fd0:0x5dff5a:c.time?0xffa070:0xffeaa0;
+  c.mun[c.arma]--;const y0=olhoY(c),o=V(c.x,y0,c.z),mv=hypot(c.vx,c.vz)/5.5,zoom=(c.mira||c.bot)&&w.mira===1,ponto=c.mira&&miraDe(c)>1,tra=c.ace.tracante,cor=tra?c.time?0xff4fd0:0x5dff5a:c.time?0xffa070:0xffeaa0;
   const esp=((zoom?.0006:w.esp)+mv*w.mov*(zoom?.5:1)+c.bl*(zoom?0:1))*(ponto?.45:c.ace.laser&&!zoom?.65:1)+(c.ar?.05:0);
-  const boca=V(c.x+cos(c.yaw)*.2-sin(c.yaw)*.7,y0-.18,c.z-sin(c.yaw)*.2-cos(c.yaw)*.7);
+  const bl_=ponto&&c===EU?0:.2,bf_=bl_?.7:1.8,boca=V(c.x+cos(c.yaw)*bl_-sin(c.yaw)*bf_,y0+(bl_?-.18:Math.tan(c.pitch)*bf_-.13),c.z-sin(c.yaw)*bl_-cos(c.yaw)*bf_); // mirando, o rastro sai do meio
   if(w.proj){lanca(c,30,{o:new THREE.Mesh(F.i,bas(0xffcb2e)),esc:.32,r:.3,vida:2.5,g:4,up(p){po(p.x,p.y,p.z,2,0xffa04a,1.2,.16,.45,-1)},fimP(p){explode(p,c,3.4,w.dano*rd_,'rojao')}})}
   const soma=new Map();
   for(let i=0;i<(w.proj?0:w.chumbos||1);i++){
@@ -167,12 +167,12 @@ function cil(o,d,x,z,r,y0,y1,mx){const ex=o.x-x,ez=o.z-z,a=d.x*d.x+d.z*d.z,b=ex*
 function acerta(o,d,e,mx,inf){if(e.balao)return null;if(e.monstro)return acertaChefe(o,d,e,mx);if(e.merg>0)return null;const h=alt(e),r=(e.sapo>0?.23:CAMPEOES[e.k].cr)*inf,cx=e.x-o.x,cy=e.y+h+.03-o.y,cz=e.z-o.z,b=cx*d.x+cy*d.y+cz*d.z,D=r*r-(cx*cx+cy*cy+cz*cz-b*b);
   if(D>0&&b>0&&b-sqrt(D)<mx)return{t:max(.01,b-sqrt(D)),cab:true};const t=cil(o,d,e.x,e.z,CAMPEOES[e.k].r*inf,e.y+.05,e.y+h-.12,mx);return t?{t,cab:false}:null}
 // no Battle Royale a munição acaba: c.res guarda a reserva de cada arma
-const RESV={garrucha:36,trabuco:21,matraca:90,bacamarte:18,besta:8,fuzil:60,carabina:36,enxame:90,rojao:4,trovao:10};
+const RESV={garrucha:36,trabuco:21,matraca:90,bacamarte:18,besta:8,fuzil:60,carabina:60,enxame:90,rojao:4,trovao:10};
 // raridade da arma no Battle Royale: 0 comum, 1 rara, 2 lendária. c.rar guarda a de cada arma que a pessoa leva
 const RARO=[{n:'',dano:1,pente:1,cor:0xdfe6e2},{n:'rara',dano:1.12,pente:1.25,cor:0x4db4ff},{n:'lendária',dano:1.25,pente:1.5,cor:0xffcb2e}];
 const raro=(c,a)=>RARO[c.rar[a]||0],penteDe=(c,a)=>{const p=ARMAS[a].pente||0,q=Math.round(p*raro(c,a).pente);return p&&c.ace.pente?max(q+1,Math.round(q*1.3)):q};
 // 1 luneta de sniper, 2 luneta curta, 3 red dot
-const miraDe=c=>{const w=ARMAS[c.arma];return w.mira||(c.ace.reddot&&w.pente&&!w.proj?3:0)};
+const miraDe=c=>{const w=ARMAS[c.arma];return w.mira!==1&&c.ace.reddot&&w.pente&&!w.proj?3:w.mira||0};
 const nomeArma=(a,r)=>ARMAS[a].n+(r?' '+(a==='rojao'?RARO[r].n.slice(0,-1)+'o':RARO[r].n):'');
 const seca=(c,a)=>S.modo==='br'&&!c.mun[a]&&!(c.res[a]>0);
 function semBala(c){const o=[c.prim,c.sec].find(a=>a&&a!==c.arma&&!seca(c,a))||'peixeira';if(c===EU&&S.agora-(c.avB||-9)>2){c.avB=S.agora;SOM.seco();aviso('',ARMAS[c.arma].n+' sem munição',1.6)}troca(c,o)}

@@ -130,7 +130,7 @@ function bot(c,dt){
     const g=D.giro*dt,ay=ang(ty-c.yaw);c.yaw+=clamp(ay,-g,g);c.pitch+=clamp(tp-c.pitch,-g,g);
     if(b.rea<=0&&abs(ay)<.13&&!(e.invis>0&&d>3)&&!(w.melee&&d>w.melee)){b.raj-=dt;if(b.raj>-.0){tiro(c)}else if(b.raj<-rnd(.12,.4)*(d>22?1.5:1))b.raj=w.semi?.3:rnd(.25,.6)*(d<10?1.7:1)}
     b.estr-=dt;if(b.estr<=0){b.estr=rnd(.35,.95);b.el=pick([-1,1,1,-1,0])}
-    const s=b.el*(w.mira?.4:1),f=w.melee?(d>1.3?1:0):c.arma==='bacamarte'&&d>7?1:d>30?.5:d<4?-.5:0,sy=sin(c.yaw),cy=cos(c.yaw);dx=cy*s-sy*f;dz=-sy*s-cy*f;
+    const s=b.el*(w.mira===1?.4:1),f=w.melee?(d>1.3?1:0):c.arma==='bacamarte'&&d>7?1:d>30?.5:d<4?-.5:0,sy=sin(c.yaw),cy=cos(c.yaw);dx=cy*s-sy*f;dz=-sy*s-cy*f;
     if(c.hp<c.mx*.35&&S.agora-(b.fugiu||-99)>14&&!(S.bomba&&!LADO(c.time)&&S.t<18)){b.fugiu=S.agora;const f=refugio(c,e);if(f)b.obj={...f,f:'fuga',ate:S.agora+9}}
     if(b.obj&&b.obj.f==='fuga'&&S.agora<b.obj.ate)[dx,dz]=segue(c,b.obj,dt,.7);
     else if(c.arma!=='peixeira'&&c.rec>0){dx=cy*b.el;dz=-sy*b.el}

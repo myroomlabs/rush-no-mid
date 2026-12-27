@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='2.0.1-beta'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='3.0.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
@@ -9,7 +9,7 @@ const ARMAS={
   bacamarte:{n:'Escopeta',slot:1,preco:1300,dano:13,rpm:78,pente:6,rec:2.4,esp:.05,mov:.01,coice:.05,hs:1.5,chumbos:9,queda:16,vel:1,d:'Um abraço de chumbo à queima-roupa'},
   fuzil:{n:'AK',slot:1,preco:2700,dano:33,rpm:570,pente:30,rec:2.2,esp:.005,mov:.03,coice:.013,hs:2.7,vel:.96,d:'Serve pra tudo'},
   besta:{n:'Besta',slot:1,preco:1900,dano:125,rpm:200,pente:1,rec:1.15,esp:.003,mov:.03,coice:.03,hs:2.2,vel:1.02,d:'Uma flecha por vez, mas cada uma dói muito'},
-  carabina:{n:'M4',slot:1,preco:2300,dano:58,rpm:200,pente:12,rec:2.1,esp:.012,mov:.035,coice:.03,hs:2.3,semi:1,mira:2,fov:36,vel:.98,d:'Semiautomática com luneta curta'},
+  carabina:{n:'M4',slot:1,preco:2500,dano:28,rpm:660,pente:30,rec:2.1,esp:.006,mov:.026,coice:.0105,hs:2.5,mira:2,fov:36,vel:.98,d:'Automática, com luneta curta. Pula menos que a AK'},
   enxame:{n:'M60',slot:1,preco:3300,dano:27,rpm:720,pente:90,rec:4.2,esp:.014,mov:.05,coice:.008,hs:2,vel:.84,d:'90 balas no pente. Pesada e demora a recarregar'},
   rojao:{n:'RPG',slot:1,preco:3600,dano:100,rpm:55,pente:2,rec:2.8,esp:.004,mov:.02,coice:.07,hs:1,proj:1,vel:.9,d:'Explode onde bater'},
   trovao:{n:'Sniper',slot:1,preco:4200,dano:165,rpm:44,pente:5,rec:3,esp:.05,mov:.06,coice:.07,hs:2.5,mira:1,vel:.88,d:'Um tiro derruba quase qualquer um. Use a mira'}
@@ -25,7 +25,7 @@ const ITENS={
 };
 // acessórios valem para todas as armas que a pessoa carrega
 const ACE={
-  reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar (botão direito no PC) e junta os tiros. Não vai em arma com luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
+  reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar ou ao segurar o tiro no PC, e junta os tiros. Na M4, entra no lugar da luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
   tracante:{n:'Traçante',preco:250,d:'Rastro verde que marca quem você acerta, até atrás da parede',i:'M3 21L14 10M8 21l4-4M3 16l4-4M14 10l1-5 6-2-2 6z'},
   sil:{n:'Silenciador',preco:400,d:'Tiro abafado, e atirar de dentro do mato não entrega você',i:'M3 9h12v6H3zM15 10.500h6M15 13.500h6M6 9v6M9 9v6M12 9v6'},
   pente:{n:'Pente estendido',preco:500,d:'30% mais bala no pente',i:'M8 3h7l2 17-7 1zM9 8h6M10 12h6M10 16h6'},
@@ -43,7 +43,7 @@ const MODOS={
   bomba:{n:'Clássico com cristal',d:'Rodadas de plantar e desarmar'},
   equipe:{n:'Mata-mata em equipe',meta:40,t:360,livre:1,d:'Primeiro time a 40 abates. Todo mundo renasce'},
   solo:{n:'Todos contra todos',meta:15,t:360,livre:1,solo:1,d:'Primeiro a 15 abates, sem aliados'},
-  br:{n:'Battle Royale (beta)',solo:1,t:0,d:'20 na ilha, sem arma. Ache equipamento e munição, fuja da zona e seja o último vivo'},
+  br:{n:'Battle Royale',solo:1,t:0,d:'20 na ilha, sem arma. Ache equipamento e munição, fuja da zona e seja o último vivo'},
   corrida:{n:'Corrida armada',t:420,solo:1,d:'Cada abate troca sua arma. Ganha quem abater com a última, a faca'}
 };
 const ESCADA=['garrucha','trabuco','matraca','bacamarte','carabina','fuzil','enxame','besta','trovao','rojao','peixeira'];

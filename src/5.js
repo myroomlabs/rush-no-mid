@@ -151,7 +151,7 @@ if(TOQUE){
   const bt=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(S.fase==='vivo'&&EU.vivo)f()});
   bt('bj',()=>pula(EU));bt('br',()=>recarrega(EU));bt('bw',proxArma);bt('bz',mira);bt('sq',()=>usa(EU,'q'));bt('se',()=>usa(EU,'e'));bt('sx',()=>usa(EU,'x'));
 }else{
-  cv.addEventListener('mousedown',e=>{if(S.fase!=='vivo')return;if(e.button===2){IN.miraT=EU.mira?-9:S.agora;return mira()}if(e.button)return;if(!document.pointerLockElement&&!IN.semTrava)travaMouse();else aperta()});
+  cv.addEventListener('mousedown',e=>{if(S.fase!=='vivo')return;if(e.button===2){if(EU.mira&&IN.miraF){IN.miraF=0;IN.miraT=S.agora;return}IN.miraT=EU.mira?-9:S.agora;return mira()}if(e.button)return;if(!document.pointerLockElement&&!IN.semTrava)travaMouse();else aperta()});
   // botão direito: um toque liga ou desliga a mira, segurar mira só enquanto estiver apertado
   addEventListener('mouseup',e=>{if(!e.button)IN.fogo=false;else if(e.button===2&&EU&&EU.mira&&IN.miraT>0&&S.agora-IN.miraT>.25)mira()});
   addEventListener('mousemove',e=>{IN.cx=e.clientX;if(S.fase==='vivo'&&(document.pointerLockElement||IN.semTrava))vira(clamp(e.movementX,-150,150),clamp(e.movementY,-150,150),.0024)});
@@ -191,6 +191,8 @@ function jogador(dt){
     if(CFG.auto&&!em)for(const m of Tr)if(m.time&&dist(m,c)<24&&cil(o,d,m.x,m.z,.45,m.y,m.y+1.2,mx))tiro(c)}
   if(c.caido)return;// clicar dá um tiro por clique. Segurar passa para o automático, e as semiautomáticas repetem mais devagar
   if(IN.fogo)IN.seg=(IN.seg||0)+dt;
+  // no mouse, segurar o esquerdo com red dot também levanta a mira, e soltar abaixa. miraF: quem levantou foi o gatilho
+  if(!TOQUE){if(IN.fogo&&IN.seg>.12&&!c.mira&&miraDe(c)===3&&!inerte(c)&&!(c.rec>0)&&!(c.kitT>0)){c.mira=true;IN.miraF=1}else if(!IN.fogo&&IN.miraF){c.mira=false;IN.miraF=0}}
   if(IN.clique>S.agora){if(tiro(c))IN.clique=0}
   else if(IN.fogo&&(TOQUE||IN.seg>.16)&&!(w.semi&&!TOQUE&&S.agora-c.tiroT<84/w.rpm))tiro(c);
   if((HUD.vt=(HUD.vt||0)-dt)<=0){HUD.vt=.2;for(const e of Cs)if(e.time&&ve(c,e,.8))e.vistoT=S.agora;for(const a of Cs)if(a.b&&!a.time&&a.b.alvo)a.b.alvo.vistoT=S.agora}
@@ -204,16 +206,25 @@ const punho=(p,es,x,y,z,l,g=1)=>l>0?[['s',p,x+.012,y-.005,z+.022,.062*g,.1*g,.07
 // onde a mão esquerda segura cada arma
 const APOIO={matraca:[0,.045,-.19],bacamarte:[0,.045,-.36],fuzil:[0,.075,-.34],carabina:[0,.075,-.32],enxame:[0,.05,-.36],rojao:[0,.03,-.2],besta:[0,0,-.26],trovao:[0,.03,-.36]};
 // peças que aparecem na arma. O trilho é o ponto mais alto da arma perto da mão
-const TRILHO={},GACE={};
+const TRILHO={carabina:[.166,-.085]},GACE={}; // na M4, o trilho de baixo da luneta
+// com red dot, a M4 perde a luneta que vem no modelo: tira os pedaços soltos acima do trilho e a alça de mira da ponta, que tampava o ponto
+let m4R=null;
+function modeloArma(k,ace){if(k!=='carabina'||!ace.reddot)return GARMA[k];if(m4R)return m4R;
+  const g=GARMA[k],P=g.attributes.position,I=g.index.array,n=P.count,pai=[...Array(n).keys()],raiz=i=>{while(pai[i]!==i)i=pai[i]=pai[pai[i]];return i},vi={},cx={};
+  for(let i=0;i<n;i++){const q=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>v.toFixed(4)).join();if(q in vi)pai[raiz(i)]=raiz(vi[q]);else vi[q]=i}
+  for(let i=0;i<I.length;i+=3){pai[raiz(I[i])]=raiz(I[i+1]);pai[raiz(I[i+1])]=raiz(I[i+2])}
+  for(let i=0;i<n;i++){const c=cx[raiz(i)]||(cx[raiz(i)]=[9,-9,9,-9]),y=P.getY(i),z=P.getZ(i);c[0]=min(c[0],y);c[1]=max(c[1],y);c[2]=min(c[2],z);c[3]=max(c[3],z)}
+  const fica=[];for(let i=0;i<I.length;i+=3){const c=cx[raiz(I[i])];if(!(c[0]>.146&&c[1]>.1665&&c[2]>-.19&&c[3]<.07)&&!(c[0]>.135&&c[1]>.18&&c[3]<-.42))fica.push(I[i],I[i+1],I[i+2])}
+  m4R=new THREE.BufferGeometry();for(const a in g.attributes)m4R.setAttribute(a,g.attributes[a]);m4R.setIndex(fica);return m4R}
 function trilho(k){if(TRILHO[k])return TRILHO[k];const p=GARMA[k].attributes.position;let y=0;const z0=k==='garrucha'||k==='trabuco'?-.02:-.1;for(let i=0;i<p.count;i++)if(abs(p.getX(i))<.03&&abs(p.getZ(i)-z0)<.06)y=max(y,p.getY(i));return TRILHO[k]=[y,z0]}
-function pecas(k,ace){const w=ARMAS[k];if(!w||!w.pente)return null;const l=['reddot','sil','cabo','laser'].filter(a=>ace[a]&&!(a==='reddot'&&(w.mira||w.proj))&&!(a==='cabo'&&(w.slot!==1||w.proj))&&!(a==='sil'&&(w.proj||k==='besta')));if(!l.length)return null;const id=k+l;if(GACE[id])return GACE[id];
+function pecas(k,ace){const w=ARMAS[k];if(!w||!w.pente)return null;const l=['reddot','sil','cabo','laser'].filter(a=>ace[a]&&!(a==='reddot'&&(w.mira===1||w.proj))&&!(a==='cabo'&&(w.slot!==1||w.proj))&&!(a==='sil'&&(w.proj||k==='besta')));if(!l.length)return null;const id=k+l;if(GACE[id])return GACE[id];
   const [y,z]=trilho(k),b=BOCA[k],P=[],n='#1b1f22',c='#33393d';
   if(l.includes('reddot'))P.push(['b',n,0,y+.006,z,.036,.014,.07],['b',c,.022,y+.036,z-.01,.005,.05,.034],['b',c,-.022,y+.036,z-.01,.005,.05,.034],['b',c,0,y+.063,z-.01,.049,.006,.034],['b',n,0,y+.013,z-.01,.049,.006,.034]);
   if(l.includes('sil'))P.push(['c',n,b.x,b.y,b.z-.075,.042,.17,.042,PI/2],['c',c,b.x,b.y,b.z-.155,.046,.02,.046,PI/2]);
   if(l.includes('cabo')){const q=APOIO[k]||[0,0,-.3];P.push(['b',n,0,q[1]-.012,q[2]-.07,.03,.014,.06],['c',c,0,q[1]-.055,q[2]-.07,.03,.08,.034,.15])}
   if(l.includes('laser'))P.push(['b',n,.03,b.y-.004,b.z*.62,.022,.026,.07],['s','#ff3a2c',.03,b.y-.004,b.z*.62-.036,.014]);
   return GACE[id]=monta(P)}
-function visorArma(k){const id=k+EU.k+EU.skin+Object.keys(EU.ace);if(!k||vmK===id){if(!k)vmK='';return}vmK=id;VM.clear();vmA=new THREE.Mesh(GARMA[k],MARMA[k].n);const pele=peleDe(EU.k,EU.skin),cr=COR(pele),p='#'+cr.getHexString(),es='#'+cr.clone().multiplyScalar(.8).getHexString(),mg='#'+cr.clone().lerp(COR(0x1c2024),.55).getHexString(),gr=CAMPEOES[EU.k].robo?1.25:1;
+function visorArma(k){const id=k+EU.k+EU.skin+Object.keys(EU.ace);if(!k||vmK===id){if(!k)vmK='';return}vmK=id;VM.clear();vmA=new THREE.Mesh(modeloArma(k,EU.ace),MARMA[k].n);const pele=peleDe(EU.k,EU.skin),cr=COR(pele),p='#'+cr.getHexString(),es='#'+cr.clone().multiplyScalar(.8).getHexString(),mg='#'+cr.clone().lerp(COR(0x1c2024),.55).getHexString(),gr=CAMPEOES[EU.k].robo?1.25:1;
   const manga=(a,b)=>{const v=V(...b).sub(V(...a)),d=v.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),v.normalize()));return[['f',mg,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,.115*gr,d,.115*gr,e.x,e.y,e.z],['s',p,...b,.07*gr,.07*gr,.08*gr]]};
   const D=new THREE.Mesh(monta([...punho(p,es,0,0,0,1,gr),...manga([.14,-.24,.46],[.018,-.02,.06])]),matV);VM.add(vmA,D);{const q=pecas(k,EU.ace);if(q)VM.add(new THREE.Mesh(q,matV))}vmE=null;
   const q=APOIO[k]||(k==='garrucha'||k==='trabuco'?[-.012,-.045,.004]:null);if(q){vmE=new THREE.Mesh(monta([...punho(p,es,0,0,0,-1,gr),...manga([-.2,-.26,.36],[-.03,-.045,.05])]),matV);vmE.position.set(...q);vmE.userData.q=q;VM.add(vmE)}
@@ -230,7 +241,7 @@ function visorUp(dt){const c=EU;visorArma(c.arma);const w=ARMAS[c.arma],fr=c.fir
   if(c.ads>.01){const e=c.ads,s=VM.scale.x;VM.position.lerp(vp.set(0,-(trilho(c.arma)[0]+.038)*s,-.17+k*f*.02),e);VM.rotation.x*=1-e*.8;VM.rotation.y*=1-e;VM.rotation.z*=1-e}
   // recarga: a mão esquerda desce, troca o pente e volta
   if(vmE){const q=vmE.userData.q,d=r?sin(min(1,t*1.15)*PI):0;vmE.position.set(q[0]-d*.05,q[1]-d*.2,lerp(q[2],-.1,d))}
-  bocaFogo.visible=c.fogo>0&&!c.ace.sil;if(bocaFogo.visible){bocaFogo.scale.setScalar(.2+R()*.14);bocaFogo.material.rotation=R()*6}}
+  bocaFogo.visible=c.fogo>0&&!c.ace.sil;if(bocaFogo.visible){bocaFogo.scale.setScalar((.2+R()*.14)*(1-(c.ads||0)*.62));bocaFogo.material.rotation=R()*6}}
 
 // ===================== desenho dos bonecos =====================
 let quadroN=0;
@@ -246,7 +257,7 @@ function pinta(dt){quadroN++;
     const caiu=c.caido&&!morto,cai=caiu?.88:morto?clamp(tm/.6,0,1)**2:0,rola=!morto&&c.rolaT>0?-(1-c.rolaT/.45)*2*PI:0;g.top.position.set(0,rola?.85*(1-cos(rola)):cai*.24,rola?-.85*sin(rola):0);c.mrg=lerp(c.mrg||0,cq&&!c.para?1:0,min(1,dt*5));if(cq&&c.para&&!g.par){g.par=new THREE.Mesh(paraM,matV);g.par.scale.set(.62,.72,.62);g.par.position.y=-.35;g.o.add(g.par)}if(g.par){g.par.visible=!!(cq&&c.para);g.par.rotation.z=sin(S.agora*2.2+c.id)*.07}if(c.mrg>.02)g.top.position.set(0,c.mrg*.9,c.mrg*.9);
     g.top.rotation.set(rola||(c.mrg>.02?-1.25*c.mrg:cai*1.5),morto?0:c.giro>0?c.giro*15:c.lado,c.stun>0&&!morto?sin(S.agora*14)*.12:0);const w=ARMAS[c.arma]||ARMAS.garrucha;
     if(!sp&&(dm<32||morto||(quadroN+c.id)%(dm<65?2:3)===0))anima(g,{t:morto?0:S.agora+c.id*.7,m:morto?0:c.rolaT>0?1:min(1,s/3.5),f:c.rolaT>0?.3:c.fase,curta:w.slot!==1,firme:c.firme,rec:c.rec>0&&w.rec?min(1,(1-c.rec/w.rec)*5,c.rec/w.rec*5):0,pitch:c.pitch,gesto:c.gesto>0?min(1,c.gesto/.5):0,coice:(c.recuo||0)*clamp((w.coice||0)/.03,.5,1.6),giro:(w.melee?-c.golpe*.9:0)-(c.giro>0?0:c.lado),um:morto?['morre',tm/1.05]:caiu?['morre',.8]:null,solto:c.rolaT>0});
-    {const kA=c.arma+Object.keys(c.ace);if(g.kA!==kA){g.kA=kA;const q=pecas(c.arma,c.ace);if(!g.pc){g.pc=new THREE.Mesh(F.b,matV);g.arma.add(g.pc)}g.pc.visible=!!q;if(q)g.pc.geometry=q}}if(g.arma.geometry!==GARMA[c.arma]&&GARMA[c.arma]){g.arma.geometry=GARMA[c.arma];g.fogo.position.copy(BOCA[c.arma]);g.fogo.position.z-=.05}g.fogo.visible=c.fogo>0&&!w.melee&&!morto;if(g.fogo.visible)g.fogo.scale.setScalar(.36+R()*.22);g.arma.visible=!morto&&!caiu&&!c.queda&&!(c.rolaT>0);g.top.scale.setScalar(g.esc*(c.esc>0?1.08:1));
+    {const kA=c.arma+Object.keys(c.ace);if(g.kA!==kA){g.kA=kA;const q=pecas(c.arma,c.ace);if(!g.pc){g.pc=new THREE.Mesh(F.b,matV);g.arma.add(g.pc)}g.pc.visible=!!q;if(q)g.pc.geometry=q}}const ga=modeloArma(c.arma,c.ace);if(ga&&g.arma.geometry!==ga){g.arma.geometry=ga;g.fogo.position.copy(BOCA[c.arma]);g.fogo.position.z-=.05}g.fogo.visible=c.fogo>0&&!w.melee&&!morto;if(g.fogo.visible)g.fogo.scale.setScalar(.36+R()*.22);g.arma.visible=!morto&&!caiu&&!c.queda&&!(c.rolaT>0);g.top.scale.setScalar(g.esc*(c.esc>0?1.08:1));
     g.sapo.visible=sp;g.top.visible=!sp;if(sp){g.sapo.position.y=abs(sin(S.agora*7+c.id))*.22;g.sapo.material=c.dor>0?matDor:matV}
     g.corpo.material=g.mt[mt];const mv=c.dor>0?matDor:inv?matSome:matV;g.arma.material=(MARMA[c.arma]||MARMA.fuzil)[mt];for(const x of g.ac)x.material=mv;g.cas.visible=!inv&&!morto&&(dm<Q.cas||c.visto>0);g.cas.material=c.time&&c.visto>0?VISTO:CASCO[c.time?1:0];g.cas.renderOrder=c.visto>0?5:0;
     if(c.sobre>0&&R()<.4)po(c.x,c.y+1.3,c.z,1,0xffe03a,2,.1,.4,-1);
@@ -327,5 +338,5 @@ $('cc').addEventListener('input',e=>{if(e.target.id==='cnome'){CFG.meu.nome=e.ta
 
 const TESTE=location.hash==='#teste';
 function inicia(){fotos();rd.setClearColor(0x9fdccb,1);aplicaGraf();$('fps').hidden=!CFG.fps;vaiMenu();$('carrega').remove();S.sombra=1;if(!TESTE)requestAnimationFrame(quadro)}
-if(TESTE)window.RNM={ACE,miraDe,salta,novoBalao,compra,escolhe,usaKit,kitsUp,poeLoot,pegaAuto,pegaArma,nomeDe,RARO,penteDe,novoChefe,encara,get LJ(){return LJ},get RP(){return RP},get H(){return H},hAt,solido,chao,ray,teto,rota,RESV,soltaCaixa,derruba,levanta,equipes,vivos,anda,pula,dano,mata,recarrega,podeFazer,MAPAS,TEMAS,BOMBS,passa,get POSTO(){return POSTO},get REUNE(){return REUNE},get ENTRA(){return ENTRA},get MEIO(){return MEIO},comecaTreino,PASSOS,conta,missoes,MISSOES,nivelC,ganhaXP,skinLivre,SOM,MUS,TIROS,MUSICAS,musica,grava,get TB(){return TB},get TD(){return TD},QUALI,aplicaGraf,get Q(){return Q},vaiMundo,MUNDOS,LUGARES,rota,ZONAS,get W(){return W},get T(){return T},voz,VOZES,get AC(){return AC},get VB(){return VB},ligaSom,VOZ,S,CFG,DIF,get Cs(){return Cs},get EU(){return EU},set EU(v){EU=v},IN,TEC,HUD,HAB,CAMPEOES,CH,SKINS,boneco,BOMBS,TORRES,usa,tiro,compra,jogaGran,renasce,GRAN,ARMAS,MODOS,ESCADA,novo,forca,passo,desenha,cam,comeca,comecaPartida,novaRodada,ve,cega(v){HEADLESS=v},rd,cena};
+if(TESTE)window.RNM={GARMA,ACE,miraDe,salta,novoBalao,compra,escolhe,usaKit,kitsUp,poeLoot,pegaAuto,pegaArma,nomeDe,RARO,penteDe,novoChefe,encara,get LJ(){return LJ},get RP(){return RP},get H(){return H},hAt,solido,chao,ray,teto,rota,RESV,soltaCaixa,derruba,levanta,equipes,vivos,anda,pula,dano,mata,recarrega,podeFazer,MAPAS,TEMAS,BOMBS,passa,get POSTO(){return POSTO},get REUNE(){return REUNE},get ENTRA(){return ENTRA},get MEIO(){return MEIO},comecaTreino,PASSOS,conta,missoes,MISSOES,nivelC,ganhaXP,skinLivre,SOM,MUS,TIROS,MUSICAS,musica,grava,get TB(){return TB},get TD(){return TD},QUALI,aplicaGraf,get Q(){return Q},vaiMundo,MUNDOS,LUGARES,rota,ZONAS,get W(){return W},get T(){return T},voz,VOZES,get AC(){return AC},get VB(){return VB},ligaSom,VOZ,S,CFG,DIF,get Cs(){return Cs},get EU(){return EU},set EU(v){EU=v},IN,TEC,HUD,HAB,CAMPEOES,CH,SKINS,boneco,BOMBS,TORRES,usa,tiro,compra,jogaGran,renasce,GRAN,ARMAS,MODOS,ESCADA,novo,forca,passo,desenha,cam,comeca,comecaPartida,novaRodada,ve,cega(v){HEADLESS=v},rd,cena};
 (document.fonts?Promise.race([document.fonts.load('40px "Protest Strike"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).catch(()=>{}).then(carregaImgs).then(inicia);
