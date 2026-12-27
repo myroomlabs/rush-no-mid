@@ -1,5 +1,5 @@
 // ===================== dragão da ilha: guarda uma arma lendária =====================
-CAMPEOES.dragao={n:'Dragão do Mid',papel:'chefão',hp:3000,vel:1,h:3.1,cr:.62,r:1.25}; // fica fora de CH, então ninguém joga com ele
+CAMPEOES.dragao={n:'Dragão do Mid',papel:'chefão',hp:2550,vel:1,h:3.1,cr:.62,r:1.25}; // fica fora de CH, então ninguém joga com ele
 const TOCA=9,ALCANCE=19; // até onde ele sai do ninho e de onde ele enxerga
 const ninhoM=monta((()=>{const p=[];for(let i=0;i<16;i++){const a=i/16*2*PI;p.push(['c',i%2?'#6b4a2f':'#7d5a38',cos(a)*2.1,.16,sin(a)*2.1,.24,1.1,.24,PI/2,a+.25*(i%3),0])}for(let i=0;i<26;i++){const a=i*2.4,d=sqrt(i/26)*1.7;p.push(['c',i%4?'#ffcb2e':'#ffe48a',cos(a)*d,.05+(1.7-d)*.13,sin(a)*d,.34,.07,.34,.2*(i%3-1),0,.2*(i%2)])}
   for(const [x,z,r] of[[2.9,1.2,.4],[-2.7,1.7,2],[-1.3,-2.9,1.1],[1.9,-2.6,2.7]]){p.push(['s','#efe6cd',x,.2,z,.42,.38,.46],['b','#2a2320',x+.1,.24,z-.2,.09,.1,.08],['b','#2a2320',x-.1,.24,z-.2,.09,.1,.08],['c','#efe6cd',x+.5,.07,z+.3,.09,.7,.09,PI/2,r,0])}return p})());

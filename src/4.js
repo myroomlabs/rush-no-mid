@@ -18,7 +18,7 @@ function preparaPartida(){
 }
 // deixa o campeão inteiro e zerado num ponto do mapa
 function nasce(c,x,z,yaw){c.queda=c.balao=0;c.para=false;c.caido=0;c.fz=0;c.x=x;c.z=z;c.y=chao(x,z,.5,.3);c.yaw=yaw;c.pitch=0;c.vx=c.vy=c.vz=0;c.ar=false;c.vivo=true;c.mx=CAMPEOES[c.k].hp;c.hp=c.mx;c.esc=c.escT=c.cura=c.fogoT=c.sangT=0;c.dash=c.emp=null;c.quem={};c.faz=null;c.mira=false;c.rec=0;
-  for(const k of['tc','stun','preso','lento','invis','visto','cego','dor','cq','ce','bolha','sapo','merg','encanto','acel','carga','prot','giro','sobre','gesto','recuo'])c[k]=0;c.arm=c.itens.couraca?80:0;c.g.o.visible=true}
+  for(const k of['tc','stun','preso','lento','invis','visto','cego','dor','cq','ce','bolha','sapo','merg','encanto','acel','carga','prot','giro','sobre','gesto','recuo'])c[k]=0;c.arm=c.itens.couraca?COURACA:0;c.g.o.visible=true}
 const daArma=c=>{const a=ESCADA[min(c.degrau,ESCADA.length-1)],w=ARMAS[a];c.sec=w.slot===2?a:null;c.prim=w.slot===1?a:null;if(w.pente)c.mun[a]=w.pente;c.arma=a;c.rec=0;c.mira=false;c.saca=.3};
 const arsenal=c=>MODOS[S.modo].solo?pick(['fuzil','carabina']):LADO(c.time)?'fuzil':'carabina'; // como no CS: T vai de AK, CT vai de M4
 const kitBot=c=>{c.prim=c.b.sn?'trovao':pick(['matraca','bacamarte','besta','carabina',arsenal(c),arsenal(c),'enxame','rojao','trovao']);c.sec=pick(['garrucha','trabuco']);const l=Object.keys(ITENS).filter(k=>k!=='kit').sort(()=>R()-.5);c.itens={[l[0]]:1,[l[1]]:1};const g=Object.keys(GRAN).sort(()=>R()-.5);c.granK=[g[0],g[1]];c.ace={};if(R()<.7)c.ace[pick(Object.keys(ACE))]=1};
@@ -51,13 +51,13 @@ function novaRodada(){
   S.rod++;if(S.rod===META){S.atk=1-S.atk;for(const c of Cs){c.ouro=1500;c.prim=null;c.itens={};c.ace={}}} // troca de lado
   S.fase='compra';S.t=DUR.compra;S.bomba=null;S.fum=[];S.torre=0;S.alvo=R()<.5?0:1;S.visto=[-99,-99];bombaM.visible=false;
   for(const p of Pj)cena.remove(p.o);Pj=[];desmuro(true);for(const m of Tr)cena.remove(m.o);Tr=[];
-  for(const t of TORRES){if(GRANDE&&t.z>L){t.hp=0;t.time=-1;H[t.i]=1.1;t.m.geometry=t.g[1];t.o.visible=false;continue}t.hp=t.max=380;t.time=1-S.atk;H[t.i]=5;t.m.geometry=t.g[0];t.o.visible=true;t.o.material.color.set(t.time?0xff5a3a:0x4db4ff)}S.sombra=1;
+  for(const t of TORRES){if(GRANDE&&t.z>L){t.hp=0;t.time=-1;H[t.i]=1.1;t.m.geometry=t.g[1];t.o.visible=false;continue}t.hp=t.max=330;t.time=1-S.atk;H[t.i]=5;t.m.geometry=t.g[0];t.o.visible=true;t.o.material.color.set(t.time?0xff5a3a:0x4db4ff)}S.sombra=1;
   CRIST[0].material.color.set(LADO(0)?0xff5a3a:0x4db4ff);CRIST[0].material.emissive.copy(CRIST[0].material.color);CRIST[1].material.color.set(LADO(0)?0x4db4ff:0xff5a3a);CRIST[1].material.emissive.copy(CRIST[1].material.color);
   const cont=[0,0];
   for(const c of Cs){
     const l=LADO(c.time),i=cont[c.time]++,viveu=c.vivo;c.rk_=0;nasce(c,...vaga(l,i),l?0:PI);
     if(!viveu)c.mun={};c.mun[c.sec]=penteDe(c,c.sec);if(c.prim)c.mun[c.prim]=penteDe(c,c.prim);
-    if(c.bot){compraBot(c);planoBot(c,i)}c.arm=c.itens.couraca?80:0;c.arma=c.prim||c.sec;c.g.o.visible=true;
+    if(c.bot){compraBot(c);planoBot(c,i)}c.arm=c.itens.couraca?COURACA:0;c.arma=c.prim||c.sec;c.g.o.visible=true;
   }
   soltaTropas();
   HUD.novaRodada();

@@ -1,5 +1,5 @@
 // efeito de cada arma branca, de frente, pelas costas e com parede no meio
-const {abre}=require('./pw.js');(async()=>{const {b,p}=await abre({});await p.selectOption('#modo','equipe');await p.click('#jogar');await p.click('#pronto');
+const {abre}=require('./pw.js');(async()=>{const {b,p}=await abre({});await p.selectOption('#modo','equipe');await p.evaluate(()=>{RNM.CFG.mapa='selva'});await p.click('#jogar');await p.click('#pronto');
 console.log(await p.evaluate(()=>{const G=RNM,e=G.EU,o=[];for(let i=0;i<5;i++)G.passo(.03);const I=G.Cs.filter(c=>c.time!==e.time),A=I[0],B=I[1];for(const c of G.Cs){c.bot=false;if(c!==e&&c!==A&&c!==B){c.x=c.z=4}}
 const poe=(costas)=>{e.x=37;e.z=60;e.y=0;e.yaw=0;e.pitch=0;e.prot=0;e.hp=50;e.tc=0;e.stun=0;for(const [c,dx] of[[A,-.5],[B,.6]]){Object.assign(c,{x:37+dx,z:58.3,y:0,yaw:costas?0:Math.PI,prot:0,stun:0,lento:0,sangT:0,emp:null,arm:0,esc:0,vivo:true,merg:0,bolha:0});c.mx=c.hp=1000}};
 const hab={espada:'brutus',facao:'lyra',cajado:'orin',foice:'nihil',bastao:'kenzo',adagas:'vesper',martelo:'mike',serra:'george'};

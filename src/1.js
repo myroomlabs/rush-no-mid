@@ -3,16 +3,16 @@ const VERSAO='4.0.0'; // aparece no menu, no carregamento, na partida, na pausa 
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
-  garrucha:{n:'Pistola',slot:2,dano:28,rpm:290,pente:12,rec:1.4,esp:.007,mov:.02,coice:.016,hs:2.6,semi:1,vel:1.04},
-  trabuco:{n:'Magnum',slot:2,preco:700,dano:62,rpm:135,pente:7,rec:1.7,esp:.008,mov:.035,coice:.045,hs:2.4,semi:1,vel:1.02,d:'Pistola pesada, bate forte e pula na mão'},
-  matraca:{n:'Metralha',slot:1,preco:1200,dano:19,rpm:780,pente:30,rec:2,esp:.015,mov:.012,coice:.009,hs:2.2,vel:1.03,d:'Cospe bala, melhor de perto'},
-  bacamarte:{n:'Escopeta',slot:1,preco:1300,dano:13,rpm:78,pente:6,rec:2.4,esp:.05,mov:.01,coice:.05,hs:1.5,chumbos:9,queda:16,vel:1,d:'Um abraço de chumbo à queima-roupa'},
-  fuzil:{n:'AK',slot:1,preco:2700,dano:33,rpm:570,pente:30,rec:2.2,esp:.005,mov:.03,coice:.013,hs:2.7,vel:.96,d:'Serve pra tudo'},
-  besta:{n:'Besta',slot:1,preco:1900,dano:125,rpm:200,pente:1,rec:1.15,esp:.003,mov:.03,coice:.03,hs:2.2,vel:1.02,d:'Uma flecha por vez, mas cada uma dói muito'},
-  carabina:{n:'M4',slot:1,preco:2500,dano:28,rpm:660,pente:30,rec:2.1,esp:.006,mov:.026,coice:.0105,hs:2.5,mira:2,fov:36,vel:.98,d:'Automática, com luneta curta. Pula menos que a AK'},
-  enxame:{n:'M60',slot:1,preco:3300,dano:27,rpm:720,pente:90,rec:4.2,esp:.014,mov:.05,coice:.008,hs:2,vel:.84,d:'90 balas no pente. Pesada e demora a recarregar'},
+  garrucha:{n:'Pistola',slot:2,dano:28,rpm:290,pente:12,rec:1.4,esp:.007,mov:.02,coice:.016,hs:2.3,semi:1,vel:1.04},
+  trabuco:{n:'Magnum',slot:2,preco:700,dano:60,rpm:140,pente:7,rec:1.7,esp:.008,mov:.035,coice:.045,hs:2.2,semi:1,vel:1.02,d:'Pistola pesada, bate forte e pula na mão'},
+  matraca:{n:'Metralha',slot:1,preco:1200,dano:18,rpm:780,pente:30,rec:2,esp:.015,mov:.012,coice:.009,hs:1.9,vel:1.03,d:'Cospe bala, melhor de perto'},
+  bacamarte:{n:'Escopeta',slot:1,preco:1300,dano:13,rpm:88,pente:6,rec:2.4,esp:.05,mov:.01,coice:.05,hs:1.5,chumbos:9,queda:20,vel:1,d:'Um abraço de chumbo à queima-roupa'},
+  fuzil:{n:'AK',slot:1,preco:2700,dano:28,rpm:570,pente:30,rec:2.2,esp:.005,mov:.03,coice:.014,hs:2.3,vel:.96,d:'Serve pra tudo'},
+  besta:{n:'Besta',slot:1,preco:1900,dano:115,rpm:200,pente:1,rec:1.15,esp:.003,mov:.03,coice:.03,hs:2.2,vel:1.02,d:'Uma flecha por vez, mas cada uma dói muito'},
+  carabina:{n:'M4',slot:1,preco:2500,dano:24,rpm:660,pente:30,rec:2.1,esp:.006,mov:.026,coice:.0105,hs:2.1,mira:2,fov:36,vel:.98,d:'Automática, com luneta curta. Pula menos que a AK'},
+  enxame:{n:'M60',slot:1,preco:3300,dano:22,rpm:720,pente:75,rec:4.2,esp:.014,mov:.05,coice:.008,hs:1.8,vel:.84,d:'75 balas no pente. Pesada e demora a recarregar'},
   rojao:{n:'RPG',slot:1,preco:3600,dano:100,rpm:55,pente:2,rec:2.8,esp:.004,mov:.02,coice:.07,hs:1,proj:1,vel:.9,d:'Explode onde bater'},
-  trovao:{n:'Sniper',slot:1,preco:4200,dano:165,rpm:44,pente:5,rec:3,esp:.05,mov:.06,coice:.07,hs:2.5,mira:1,vel:.88,d:'Um tiro derruba quase qualquer um. Use a mira'}
+  trovao:{n:'Sniper',slot:1,preco:4200,dano:145,rpm:44,pente:5,rec:3,esp:.05,mov:.06,coice:.07,hs:2.5,mira:1,vel:.88,d:'Na cabeça derruba com um tiro, no corpo quase. Use a mira'}
 };
 // arma branca de cada campeão (no jogo todas ocupam o lugar 'peixeira'). arco: abertura do golpe para cada lado, varre: acerta todos no arco, costas: dano fixo por trás (sem ele, por trás dói 50% mais)
 // g: modelo, jeito: movimento do golpe, vg: velocidade dele, p: posição e giro na tela, maos: onde a mão esquerda segura
@@ -31,23 +31,24 @@ const BRANCAS={
 };
 for(const k in BRANCAS)Object.assign(BRANCAS[k],{k,slot:3});
 const BRANCA_DE={brutus:'espada',lyra:'facao',orin:'cajado',nihil:'foice',kenzo:'bastao',vesper:'adagas',mike:'martelo',george:'serra'};
+const COURACA=50; // armadura da couraça
 const ITENS={
-  couraca:{n:'Couraça',preco:650,d:'80 de armadura',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'},
+  couraca:{n:'Couraça',preco:650,d:COURACA+' de armadura',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'},
   bota:{n:'Bota ligeira',preco:400,d:'Corre 10% mais',i:'M7 4v9l-2 3v3h14v-2c0-3-6-3-7-6V4z'},
-  cuia:{n:'Runa de pressa',preco:800,d:'Q e E voltam 35% mais rápido',i:'M13 3L6 13h5l-1 8 8-11h-6z'},
-  capacete:{n:'Capacete',preco:350,d:'Tiro na cabeça dói bem menos',i:'M4 15a8 8 0 0 1 16 0v3H4zM4 15h16M12 7v5'},
+  cuia:{n:'Runa de pressa',preco:800,d:'Q e E voltam 25% mais rápido',i:'M13 3L6 13h5l-1 8 8-11h-6z'},
+  capacete:{n:'Capacete',preco:350,d:'Tiro na cabeça dói menos',i:'M4 15a8 8 0 0 1 16 0v3H4zM4 15h16M12 7v5'},
   mola:{n:'Mola no pé',preco:500,d:'Pule de novo no ar',i:'M6 4h12M7 8l10 3M7 13l10-2M7 13l10 3M7 18l10-2M6 21h12'},
   kit:{n:'Alicate',preco:400,d:'Planta e desarma na metade do tempo',i:'M9 3v7l3 3 3-3V3M12 13l-4 8M12 13l4 8'},
-  dente:{n:'Dente de vampiro',preco:1000,d:'Cura 20% do dano que causa',i:'M5 5h14c0 5-1 8-3 14l-3-9h-2l-3 9C6 13 5 10 5 5z'}
+  dente:{n:'Dente de vampiro',preco:1000,d:'Cura 12% do dano que causa',i:'M5 5h14c0 5-1 8-3 14l-3-9h-2l-3 9C6 13 5 10 5 5z'}
 };
 // acessórios valem para todas as armas que a pessoa carrega
 const ACE={
   reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar ou ao segurar o tiro no PC, e junta os tiros. Na M4, entra no lugar da luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
   tracante:{n:'Traçante',preco:250,d:'Rastro verde que marca quem você acerta, até atrás da parede',i:'M3 21L14 10M8 21l4-4M3 16l4-4M14 10l1-5 6-2-2 6z'},
   sil:{n:'Silenciador',preco:400,d:'Tiro abafado, e atirar de dentro do mato não entrega você',i:'M3 9h12v6H3zM15 10.500h6M15 13.500h6M6 9v6M9 9v6M12 9v6'},
-  pente:{n:'Pente estendido',preco:500,d:'30% mais bala no pente',i:'M8 3h7l2 17-7 1zM9 8h6M10 12h6M10 16h6'},
-  cabo:{n:'Punho firme',preco:400,d:'Corta quase metade do coice',i:'M3 5h18v4H3zM10 9h5l-1 12h-4z'},
-  laser:{n:'Mira laser',preco:300,d:'Feixe vermelho. O tiro sem mirar sai 35% mais junto',i:'M3 9h8v6H3zM11 12h10M16 8l1 1M16 16l1-1M20 8l-1 1M20 16l-1-1'}
+  pente:{n:'Pente estendido',preco:500,d:'20% mais bala no pente',i:'M8 3h7l2 17-7 1zM9 8h6M10 12h6M10 16h6'},
+  cabo:{n:'Punho firme',preco:400,d:'Corta um terço do coice',i:'M3 5h18v4H3zM10 9h5l-1 12h-4z'},
+  laser:{n:'Mira laser',preco:300,d:'Feixe vermelho. O tiro sem mirar sai 25% mais junto',i:'M3 9h8v6H3zM11 12h10M16 8l1 1M16 16l1-1M20 8l-1 1M20 16l-1-1'}
 };
 const GRAN={
   granada:{n:'Granada',preco:300,cor:0x4f8a3a,d:'Explode depois de um segundo e meio',i:'M12 8a6 6 0 1 0 0 12 6 6 0 0 0 0-12M10 8V4h5M15 4l3 3'},
