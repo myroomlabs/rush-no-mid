@@ -53,7 +53,12 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 ## Versões
 
+- **Depois da 3.1.0, ainda sem número:** seis campeões com modelos novos em estilo LoL (orc, elfa, anão, sacerdote, ogro e caçadora), texturas de até 1024 pixels e contorno do time só na silhueta. Os modelos passam por `ferramentas/campeoes_extrai.py` e `campeoes_monta.py`, que usam o Blender pelo pacote `bpy`.
 - **3.1.0:** cada campeão tem a sua arma branca, com efeito próprio, e o Meu herói escolhe a dele. Mapa Selva Grande, com casas para sniper, torres e tropinhas no mata-mata em equipe. No menu dá para escolher quantos bots jogam (de 1 x 1 a 10 x 10) e o lado, CT ou T.
 - **3.0.0:** o Battle Royale sai do beta, com armas comuns, raras e lendárias, mochila de kits, dragão e entrada de balão. Acessórios de arma na loja, M4 automática e com red dot, e no PC segurar o botão esquerdo levanta o red dot e atira no automático. Corrige o personagem que ficava parado no lugar do pouso.
 - **2.0.1-beta:** Battle Royale contra bots, gráfico leve, médio e alto, treino guiado, missões, nível por campeão, mapas novos, sons gravados e música.
 - **1.2:** guardada em `versoes/rush-no-mid-1.2.html`.
+
+## Licenças
+
+A licença MIT do arquivo `LICENSE` vale para o código. Os modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.
