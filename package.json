@@ -1,6 +1,6 @@
 {
   "name": "rush-no-mid",
-  "version": "2.0.1-beta",
+  "version": "3.0.0",
   "private": true,
   "description": "Jogo de tiro em three.js com campeões e habilidades",
   "scripts": {

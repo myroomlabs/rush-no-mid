@@ -4,7 +4,7 @@
 
 Jogo de tiro no navegador, com campeões e habilidades, feito em three.js. Roda no celular e no PC e, por enquanto, só contra bots.
 
-**Modos:** clássico com cristal, mata-mata em equipe, todos contra todos, corrida armada e Battle Royale (beta), sozinho, em dupla ou em esquadrão.
+**Modos:** clássico com cristal, mata-mata em equipe, todos contra todos, corrida armada e Battle Royale, sozinho, em dupla ou em esquadrão.
 
 **Mapas:** Selva do Mid, Vila do Deserto, Pico Gelado e a ilha do Battle Royale.
 
@@ -53,5 +53,6 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 ## Versões
 
-- **2.0.1-beta:** Battle Royale contra bots, com armas comuns, raras e lendárias, mochila de kits, dragão e entrada de balão, acessórios de arma na loja, gráfico leve, médio e alto, treino guiado, missões, nível por campeão, mapas novos, sons gravados e música.
+- **3.0.0:** o Battle Royale sai do beta, com armas comuns, raras e lendárias, mochila de kits, dragão e entrada de balão. Acessórios de arma na loja, M4 automática e com red dot, e no PC segurar o botão esquerdo levanta o red dot e atira no automático. Corrige o personagem que ficava parado no lugar do pouso.
+- **2.0.1-beta:** Battle Royale contra bots, gráfico leve, médio e alto, treino guiado, missões, nível por campeão, mapas novos, sons gravados e música.
 - **1.2:** guardada em `versoes/rush-no-mid-1.2.html`.
