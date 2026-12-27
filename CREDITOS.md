@@ -1,0 +1,53 @@
+# Créditos
+
+As obras CC BY exigem este crédito. Mantenha a lista aqui e na tela Sobre do jogo.
+
+## Modelos dos personagens
+
+Os oito campeões e as animações deles foram criados por **Quaternius**, que libera tudo de graça em domínio público (CC0 1.0). Valeu, Quaternius!
+
+- Brutus, Lyra, Orin, Nihil, Kenzo e Vesper: [LowPoly RPG Characters](https://opengameart.org/content/lowpoly-rpg-characters)
+- MK-80 e G-30RGE: [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack)
+- Dragão da ilha: [LowPoly Animated Monsters](https://opengameart.org/content/lowpoly-animated-monsters)
+- Apoie o criador: [patreon.com/quaternius](https://www.patreon.com/quaternius)
+Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.
+
+## Modelos das armas
+
+As armas são de artistas do OpenGameArt. Reduzimos os modelos e as texturas para rodar no celular, mudamos a cor da sniper e pusemos a luneta da M4.
+
+- Faca: [M9 Knife (PBR)](https://opengameart.org/content/m9-knife-pbr), de khairul169 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Pistola: [Pistol](https://opengameart.org/content/pistol-5), de loafbrr_1 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Magnum: [Desert Eagle](https://opengameart.org/content/desert-eagle-0), de SirDraco65 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Metralha: [Submachine gun (Scorpion inspired)](https://opengameart.org/content/submachine-gun-scorpion-inspired), de Kutejnikov ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- Escopeta: [Shotgun](https://opengameart.org/content/shotgun-1), de MikeMoon ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- AK: [AK Trio Pack](https://opengameart.org/content/ak-trio-pack), de mightydinosaurcol ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- M4: [M4A1 Assault Rifle](https://opengameart.org/content/m4a1-assault-rifle), de nisu ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- M60: [M60 Machine Gun](https://opengameart.org/content/m60-machine-gun), de mightydinosaurcol ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- RPG: [Low Poly RPG7](https://opengameart.org/content/low-poly-rpg7), de Lucian Pavel ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Besta: [Hunting crossbow with bolt](https://opengameart.org/content/hunting-crossbow-with-bolt), de StormKMD ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Sniper: [M24A3 lowpoly](https://opengameart.org/content/m24a3-lowpoly), de 6666 ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+
+## Vozes
+
+Gravadas por gente do OpenGameArt e liberadas de graça. Cortamos, igualamos o volume e mudamos o tom de cada campeão.
+
+- Robôs: [Robot Voice Pack](https://opengameart.org/content/robot-voice-pack), de Cough-E, e [Robot voice](https://opengameart.org/content/robot-voice), de SomeUnusualGames (CC0)
+- Gritos: [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds), de HaelDB, e [Grunts of male death and pain](https://opengameart.org/content/grunts-male-death-and-pain), de thebardofblasphemy (CC0)
+- Lyra: [Female RPG Voice Starter Pack](https://opengameart.org/content/female-rpg-voice-starter-pack), de cicifyre (CC0), e [Female screams](https://opengameart.org/content/female-screams), reunidos por congusbongus, com sons de tcrocker68, pushkin e Archeos (CC BY 3.0 na página, CC0 nos originais)
+- Risada do Nihil: [Maniacal Laughter Pack 1](https://opengameart.org/content/maniacal-laughter-pack-1), de Nocturnal_Vanguard (CC0)
+
+## Sons e música
+
+- Tiros: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), de Ben Jaszczak e equipe (CC0)
+- Recargas: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds), de SpringySpringo, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) e [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects), de zer0_sol (CC0)
+- Besta: [Crossbow Shot](https://opengameart.org/content/crossbow-shot), de spookymodem ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- Explosões: [2 High Quality Explosions](https://opengameart.org/content/2-high-quality-explosions), de Michel Baradari ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- Música do menu: [Tribal](https://opengameart.org/content/tribal), de Of Far Different Nature (CC0)
+- Música da partida: [Jungle Battle Loop](https://opengameart.org/content/jungle-battle-loop), de omfgdude (CC0)
+
+Cortamos e igualamos o volume.
+
+## Tecnologia
+
+[three.js](https://threejs.org), licença MIT.

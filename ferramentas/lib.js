@@ -1,0 +1,8 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');const fs=require('fs');
+const P='/tmp/g/lib/v159/package/',R1='/tmp/g/oga/x/rpg_characters__nov_2020/RPG Characters - Nov 2020/',R2='/tmp/g/oga/x/mech/Animated Mech Pack - March 2021/',R3='/tmp/g/oga/x/FPS20Pack_0/FPS Pack/';
+exports.R1=R1;exports.R2=R2;exports.R3=R3;
+exports.abre=async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1500,height:700}});
+p.on('pageerror',e=>console.log('ERRO',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
+await p.route('http://c/**',r=>{const u=decodeURIComponent(new URL(r.request().url()).pathname);if(u==='/')return r.fulfill({contentType:'text/html',body:`<body style="margin:0"><script type=importmap>{"imports":{"three":"/t/build/three.module.js","three/addons/":"/t/examples/jsm/"}}</script><script type=module>import * as T from 'three';import{FBXLoader}from 'three/addons/loaders/FBXLoader.js';import{mergeVertices}from 'three/addons/utils/BufferGeometryUtils.js';window.T=T;window.mergeVertices=mergeVertices;window.fbx=u=>new FBXLoader().loadAsync(u);window.ok=1</script>`});
+const f=u.startsWith('/t/')?P+u.slice(3):u.startsWith('/1/')?R1+u.slice(3):u.startsWith('/2/')?R2+u.slice(3):u.startsWith('/3/')?R3+u.slice(3):0;if(!f||!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.png')?'image/png':'application/octet-stream',body:fs.readFileSync(f)})});
+await p.goto('http://c/');await p.waitForFunction(()=>window.ok);return{b,p}};

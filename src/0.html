@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rush no Mid</title>
+<meta name="claude:search" content="Jogo de tiro em primeira pessoa em 3D, 5 contra 5 com bots, que mistura rodadas de plantar e desarmar bomba, mata-mata em equipe com renascimento, todos contra todos e corrida armada com campeões, habilidades, ultimate, tropinhas, torres e loja de ouro. Os campeões são Brutus, Lyra, Orin, Nihil, Kenzo, Vesper e os robôs MK-80 e G-30RGE, com skins e um criador de personagem próprio, numa selva colorida low poly com três rotas e um rio. Funciona no celular por toque e no computador. First-person shooter, hero shooter, MOBA, tactical FPS, Brazilian folklore.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Protest+Strike&family=Barlow+Semi+Condensed:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--mata:#0b3a33;--fundo:#06231f;--claro:#f3f9e4;--mel:#ffcb2e;--fogo:#ff5630;--azul:#46b4ff;--dim:#a8cdbb;--dis:"Protest Strike",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--claro);font:500 16px/1.3 "Barlow Semi Condensed",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--dis);font-weight:400;line-height:.95}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mel);outline-offset:2px}
+canvas{display:block}
+#c,#o{position:fixed;inset:0;width:100%;height:100%}#o{pointer-events:none}
+.sh{text-shadow:0 2px 0 #04201c,0 0 8px #04201ccc}
+.bt{font:400 24px/1 var(--dis);background:var(--mel);color:#24200a;border-radius:12px;min-height:54px;padding:10px 28px}
+.bt:active{transform:translateY(2px)}
+.bt.sec{background:#1a5a4e;color:var(--claro)}
+svg.i{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* menu */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#menu h1{font-size:clamp(58px,min(17vw,22vh),150px);line-height:.8;padding:max(18px,env(safe-area-inset-top)) 20px 0;color:var(--claro);text-shadow:0 .05em 0 var(--mata),0 .09em .2em #04201c99}
+#menu .elo{padding:10px 22px;font-weight:700;font-size:18px}
+.base{pointer-events:auto;background:var(--mata);padding:14px max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom))}
+.base>div{max-width:1120px;margin:auto;display:grid;gap:12px 28px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:center}
+#picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#picks button{border-radius:12px;background:#14514680;padding:4px 2px 6px;font-weight:700;font-size:14px;color:var(--dim);background:#145146}#picks span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#picks button img{display:block;width:100%;max-width:58px;margin:auto;aspect-ratio:1}
+#picks button[aria-checked=true]{background:var(--mel);color:#24200a}
+#vai{display:grid;gap:8px}select{font:700 16px "Barlow Semi Condensed",sans-serif;color:var(--claro);background:#1a5a4e;border:0;border-radius:12px;min-height:44px;padding:0 12px;width:100%}select:focus-visible{outline:3px solid var(--mel)}
+#vai .dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#qmapa,#qeq{grid-column:1/-1}#menu .fh{position:relative}#menu #muda{position:absolute;right:0;top:-4px;min-height:44px;font-size:18px;padding:6px 16px;width:auto}#vai select{font-size:15px;padding:0 6px 0 10px}#ficha h2{padding-right:92px;min-height:40px}
+@media(min-width:560px){#vai .dois{grid-template-columns:1fr}}
+#cria{position:fixed;right:0;bottom:0;left:0;height:56%;background:var(--mata);display:flex;flex-direction:column;overflow:hidden;border-radius:18px 18px 0 0}
+#cc{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding:0 16px max(16px,env(safe-area-inset-bottom))}
+#cria header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 10px}#cria h2{font-size:28px}#cria header .bt{min-height:44px;font-size:20px}
+#cria h3{font-size:19px;margin:14px 0 6px}
+@media(orientation:landscape){#cria{left:auto;top:0;height:auto;width:min(54%,560px);border-radius:18px 0 0 18px}}
+.cl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;align-items:center;font-weight:700;margin-top:6px}.cl input{font:700 17px "Barlow Semi Condensed",sans-serif;color:var(--claro);background:#1a5a4e;border:0;border-radius:12px;min-height:44px;padding:0 12px;user-select:text;-webkit-user-select:text}.cl input:focus-visible{outline:3px solid var(--mel)}
+.dh{color:var(--dim);font-size:15px;margin:2px 0 4px}
+.cl+.dh{margin-left:88px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:0 14px;border-radius:11px;background:#1a5a4e;font-weight:700}.chips button[aria-pressed=true]{background:var(--mel);color:#24200a}
+.chips .cor{width:44px;padding:0;border:3px solid #145146}.chips .cor[aria-pressed=true]{border-color:var(--mel);box-shadow:0 0 0 2px #24200a inset}
+#sorte{margin-top:18px;width:100%}
+.sks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sks button{background:#145146;border-radius:14px;border:3px solid transparent;padding:6px;display:grid;justify-items:center}.sks img{width:96px;height:96px}.sks b{font-size:16px}.sks .tem{border-color:var(--mel)}
+#ficha h2{font-size:28px}#ficha h2 small{font:500 16px "Barlow Semi Condensed",sans-serif;color:var(--dim);margin-left:6px}
+#ficha ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+#ficha li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font-size:15px;line-height:1.2}
+#ficha li>span{width:30px;height:30px;border-radius:8px;background:#1a5a4e;display:grid;place-items:center;color:var(--mel)}
+@media(max-width:820px) and (orientation:portrait){#menu h1{font-size:min(16.5vw,96px)}#menu h1 br{display:none}#menu .elo{padding-top:4px}}
+@media(max-width:820px){.base>div{grid-template-columns:minmax(0,1fr);gap:10px}#menu .bt{width:100%}}
+@media(max-height:480px) and (min-width:560px){.base{padding-block:8px}.base>div{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto;gap:14px}#vai{display:grid;gap:8px}select{font:700 16px "Barlow Semi Condensed",sans-serif;color:var(--claro);background:#1a5a4e;border:0;border-radius:12px;min-height:44px;padding:0 12px;width:100%}select:focus-visible{outline:3px solid var(--mel)}
+#ficha h2{font-size:22px}#ficha li{font-size:13px;grid-template-columns:24px minmax(0,1fr)}#ficha li>span{width:24px;height:24px}#menu h1{font-size:52px}#picks{gap:4px}#picks button{font-size:11.5px;padding:2px 2px 3px;line-height:1.1}#picks button img{max-width:40px}#vai{width:230px}#menu .elo{padding:4px 22px}}
+
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#topo{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+#topo .pl{font:400 30px/1 var(--dis);min-width:26px;text-align:center}
+#pa{color:var(--azul)}#pb{color:var(--fogo)}
+#tempo{font:400 24px/1 var(--dis);background:#06231fd0;border-radius:9px;padding:7px 10px;min-width:70px;text-align:center}
+#tempo.b{background:var(--fogo);color:#fff}
+.vivos{display:flex;gap:2px}.vivos img{width:26px;height:26px;border-radius:50%;background:#1c5e8f}
+#vb img{background:#93321f}.vivos img.x{filter:grayscale(1) brightness(.5);opacity:.55}
+@media(max-width:620px){.vivos img{width:6px;height:9px;object-position:-99px 0;background:var(--azul)!important}#vb img{background:var(--fogo)!important}.vivos img.x{background:#40504c!important;filter:none}}
+#mapa{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:112px;height:121px;border-radius:10px;border:2px solid #04201c}
+#ouro{position:absolute;left:max(10px,env(safe-area-inset-left));top:138px;font:400 22px/1 var(--dis);color:var(--mel)}
+#feed{position:absolute;right:max(8px,env(safe-area-inset-right));top:62px;display:grid;gap:3px;justify-items:end;font-weight:700;font-size:14px}
+#feed div{background:#06231fc0;border-radius:7px;padding:2px 8px;display:flex;gap:6px;align-items:center}
+#feed .eu{outline:2px solid var(--mel)}#feed i{font-style:normal;color:var(--dim);font-weight:500}
+#feed .a{color:var(--azul)}#feed .b{color:#ff8a6b}
+#chat{position:absolute;left:max(10px,env(safe-area-inset-left));top:172px;width:min(250px,46vw);font-size:14px;display:grid;gap:1px}
+#aviso{position:absolute;left:0;right:0;top:17%;text-align:center;pointer-events:none;padding:0 12px}
+#aviso b{display:block;font:400 clamp(26px,min(8vw,10vh),58px)/1 var(--dis)}#aviso span{font-size:18px;font-weight:700}
+#vida{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(360px,42vw);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
+#vida .bar{position:relative;height:22px;border-radius:6px;background:#04201cd0;overflow:hidden}
+#vida .bar i{position:absolute;inset:0;background:#46d160;transform-origin:0 50%}
+#vida .bar i#ar{background:#e9f4ff;top:auto;height:5px}
+#vida .bar b{position:absolute;inset:0;text-align:center;font-size:15px;line-height:21px;color:#fff;text-shadow:0 1px 2px #000}
+#mun{font:400 30px/.8 var(--dis)}#mun small{font-size:17px;color:var(--dim)}
+#arma{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.sk{position:relative;border-radius:50%;background:#0b3a33d9;border:2px solid #f3f9e466;display:grid;place-items:center;color:var(--claro);overflow:hidden}
+.sk em{position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1 var(--dis);background:#041a17c4}
+.sk.on{border-color:var(--mel);color:var(--mel)}.sk.act{background:var(--mel);color:#24200a}
+.sk kbd{position:absolute;bottom:0;font:700 12px/1.2 "Barlow Semi Condensed",sans-serif}
+#ctl{position:absolute;right:max(6px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:240px;height:250px}
+#ctl .sk{position:absolute}
+#bf{right:18px;bottom:34px;width:84px;height:84px;background:#ff5630cc!important}
+#bj{right:4px;bottom:130px;width:52px;height:52px}#sq{right:118px;bottom:16px;width:58px;height:58px}#se{right:108px;bottom:86px;width:58px;height:58px}#sx{right:62px;bottom:142px;width:64px;height:64px}
+#br{right:186px;bottom:20px;width:44px;height:44px}#bw{right:178px;bottom:76px;width:46px;height:46px}#bz{right:4px;bottom:192px;width:48px;height:48px}
+body:not(.touch) #ctl{right:auto;left:50%;bottom:70px;width:auto;height:auto;transform:translateX(-50%);display:flex;gap:10px}
+body:not(.touch) #ctl .sk{position:relative;inset:auto;width:54px;height:54px;border-radius:12px}
+body:not(.touch) #ctl .t{display:none}.touch .sk kbd{display:none}
+#gran{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:46px 46px;gap:8px}#gran .sk{width:46px;height:46px}
+#gran .kit{position:relative;overflow:hidden;color:#fff}#gran .kit.on{background:#1f9a55}#gran .kit>i{position:absolute;inset:0;background:#5dff9a;opacity:.75;transform-origin:50% 100%;transform:scaleY(0)}#gran .kit svg,#gran .kit b{position:relative}#gran .kit b{position:absolute;right:5px;bottom:2px;font:700 14px/1 var(--dis);text-shadow:0 1px 2px #04201c,0 0 3px #04201c}#gran .kit:not(.on){opacity:.55}#gran .pede{animation:pisca .8s infinite}
+#acao{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);min-width:170px;height:58px;border-radius:14px;background:var(--mel);color:#24200a;font:400 22px/1 var(--dis);overflow:hidden}
+#hud #acao.salta{bottom:64px;min-width:210px}
+#acao i{position:absolute;inset:0;background:#ff5630;transform-origin:0 50%;transform:scaleX(0)}#acao span{position:relative;padding:0 16px}
+#pausa{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;background:#06231fd0;display:grid;place-items:center}
+#morto{position:absolute;left:0;right:0;bottom:30%;text-align:center;display:grid;gap:8px;justify-items:center;font-weight:700}
+@media(max-width:620px){#vida{width:auto;left:12px;right:12px;transform:none}.touch #ctl{bottom:66px}#gran{bottom:72px}#mapa{width:92px;height:99px}#ouro{top:114px}#chat{top:142px}#topo{left:auto;right:58px;transform:none;gap:5px}#aviso{top:25%}.touch #acao{bottom:300px}}
+
+/* paineis */
+.pn{position:fixed;inset:0;background:#06231ff0;overflow:auto;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.pn>div{max-width:940px;margin:auto}
+#loja{background:#06231fee}
+#loja header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#loja h2{font-size:32px}#loja h2 b{font-weight:400;color:var(--mel)}#loja h3{font-size:20px;margin:12px 0 6px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.gr button{background:var(--mata);border-radius:12px;padding:8px 10px;text-align:left;display:grid;gap:1px;align-content:start;border:2px solid transparent}
+.gr img{width:100%;height:46px;object-fit:contain;background:radial-gradient(#8fc9b6,#3c8573);border-radius:8px;filter:brightness(1.15)}
+.gr .ig{width:34px;height:34px;color:var(--mel);display:block}.gr .ig svg{width:30px;height:30px}
+.gr b{font-size:17px;line-height:1.1}.gr span{font-size:14px;color:var(--dim);line-height:1.2}.gr em{font:400 19px/1.2 var(--dis);color:var(--mel)}
+.gr button.tem{border-color:var(--mel)}.gr button:disabled{opacity:.45}
+#plano{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700}
+.sg{display:inline-flex;gap:4px;background:var(--mata);border-radius:11px;padding:4px}.sg button{min-width:52px;min-height:44px;padding:0 12px;border-radius:8px;font-weight:700}.sg button[aria-checked=true]{background:var(--mel);color:#24200a}
+#opc>div,#fim>div{min-height:100%;display:grid;align-content:center;gap:14px}
+#opc h2,#fim h2{font-size:clamp(40px,min(12vw,14vh),84px)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+@media(max-height:480px){#opc>div{gap:5px}#opc h2{font-size:34px}#opc .bt{min-height:46px;font-size:20px}#opc .sg button{min-height:38px}#loja h3{margin:8px 0 4px;font-size:17px}.gr{grid-template-columns:repeat(4,minmax(0,1fr))}.gr button{padding:5px 9px}.gr img{height:34px}.gr span{font-size:13px}#loja h2{font-size:26px}#loja .bt{min-height:44px}#plano{margin-top:2px}td,th{padding:1px 6px}}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:520px;font-weight:700}
+input[type=range]{accent-color:var(--mel);width:180px;height:44px}
+#fps{position:fixed;right:max(60px,calc(env(safe-area-inset-right) + 60px));top:max(10px,env(safe-area-inset-top));font-weight:700;font-size:14px;pointer-events:none}#opc .ln select{width:180px}
+#aju{display:grid;gap:14px 40px}@media(max-height:480px){#aju{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}#opc .ln input[type=range],#opc .ln select{width:150px}}
+#teclas{color:var(--dim);max-width:620px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:4px 6px;text-align:right;font-weight:700}th{color:var(--dim);font-weight:500;font-size:14px}td:first-child,th:first-child{text-align:left}td img{width:28px;height:28px;vertical-align:middle;margin-right:6px}
+#pc{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--dim)}#pc kbd{font:700 13px "Barlow Semi Condensed",sans-serif;color:#fff;background:#145146;border-radius:5px;padding:2px 7px}.touch #pc{display:none}@media(max-height:560px){#pc{display:none}}
+#pulo>div{max-width:1000px;margin:auto}#pulo header{display:flex;justify-content:space-between;align-items:center;gap:12px}#pulo p{margin:8px 0 12px}#pm{display:block;margin:auto;width:min(100%,max(230px,calc(100dvh - 124px)));aspect-ratio:1;border-radius:14px;cursor:crosshair;touch-action:manipulation}
+#clica{position:fixed;left:0;right:0;top:58%;text-align:center;font-weight:700;font-size:22px;pointer-events:none}#ptab{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#ptab[hidden]{display:none}#ptab>.tb{width:min(860px,92vw);background:#06231fe6;border-radius:14px;padding:18px 22px}#ptab .tb img,#ptab img{vertical-align:middle}
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px 28px}.tb h3{font-size:20px}.tb tr.eu td{color:var(--mel)}
+#carrega{position:fixed;inset:0;background:var(--mata);display:grid;place-content:center;text-align:center;gap:10px;padding:20px}#carrega h2{font-size:clamp(52px,14vw,110px)}
+.lk{pointer-events:auto;margin-left:18px;font:700 17px/1 inherit;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;color:inherit}
+#verm{display:inline-block;margin:6px 20px 0;padding:3px 10px 4px;border-radius:99px;background:var(--mel);color:#04201c;font-weight:700;font-size:15px;line-height:1.2}
+#menu #elo{display:inline-block;padding-right:0;vertical-align:middle}#menu #verm{margin:4px 0 0 12px;vertical-align:middle}
+@media(max-height:480px){#menu h1 br{display:none}}
+#verj{position:absolute;left:calc(max(8px,env(safe-area-inset-left)) + 122px);top:calc(max(8px,env(safe-area-inset-top)) + 44px);font-weight:700;font-size:13px;opacity:.85}body:has(#dica:not([hidden])) #verj{display:none}
+body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + 122px);top:calc(max(8px,env(safe-area-inset-top)) + 62px)}
+@media(max-width:620px){#verj,body:has(#hud:not([hidden])) #fps{left:108px}#fps{right:12px}}
+#lks{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 18px}#lks .lk{margin:0}
+#mis{background:#06231f}#mis h2{font-size:clamp(32px,8vw,52px)}#mis h3{font-size:22px;margin:22px 0 8px}#mis p{color:var(--dim);margin:6px 0 12px}.ml{list-style:none;margin:0;padding:0;display:grid;gap:14px}.ml li{display:grid;gap:6px}.ml span{display:block;color:var(--dim);font-size:15px}.ml b{font-size:18px;line-height:1.15}.ml .ok b{color:var(--mel)}.br{display:block;height:8px;border-radius:4px;background:#1a5a4e;overflow:hidden}.br i{display:block;height:100%;background:var(--mel);transform-origin:0 50%}
+.du{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px 28px}.du li{grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}.du img{width:56px;height:56px}
+.sks span{font-size:14px;color:var(--mel)}.sks button:disabled img{filter:grayscale(.7) brightness(.55)}.sks button:disabled b{color:var(--dim)}#feed .m{color:var(--mel)}
+#dica{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));width:min(520px,calc(100vw - 270px));background:#06231fe0;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#dica b{display:block;font-size:19px;line-height:1.15}#dica small{color:var(--mel);font-weight:700}#dica.ok b{color:var(--mel)}#dica .bt{font-size:16px;min-height:44px;padding:6px 14px;flex:none}@media(max-width:620px){#dica{width:auto;left:12px;right:12px;transform:none;top:150px}}
+@keyframes pisca{50%{box-shadow:0 0 0 8px #ffcb2e80;border-color:#ffcb2e}}.pisca{animation:pisca .8s infinite;overflow:visible!important}
+#sobre{background:#06231f}#sobre ul{margin:0}#sobre>div{display:grid;gap:10px;max-width:640px}#sobre h2{font-size:clamp(36px,9vw,56px)}#sobre h3{font-size:20px;margin-top:6px}#sobre a{color:var(--mel)}#sobre ul{padding-left:20px;display:grid;gap:8px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="o"></canvas>
+
+<div id="menu" hidden>
+  <div><h1>Rush<br> no Mid</h1><p class="elo sh" id="elo"></p><span class="ver" id="verm" data-v="Versão "></span><div id="lks"><button class="lk sh" id="bmis">Missões</button><button class="lk sh" id="btre">Treino</button><button class="lk sh" id="bajuste">Ajustes</button><button class="lk sh" id="bsobre">Sobre</button></div></div>
+  <div class="base"><div>
+    <div id="picks" role="radiogroup" aria-label="Campeão"></div>
+    <div class="fh"><div id="ficha"></div><button class="bt sec" id="muda">Skins</button></div>
+    <div id="vai"><div class="dois"><select id="modo" aria-label="Modo de jogo"></select><select id="nivel" aria-label="Nível dos bots"></select><select id="qmapa" aria-label="Mapa"></select><select id="qeq" aria-label="Tamanho do time"></select></div><button class="bt" id="jogar">Jogar</button></div>
+    <p id="pc"><span><kbd>W A S D</kbd> andar</span> <span><kbd>Mouse</kbd> mirar e atirar</span> <span><kbd>Botão direito</kbd> luneta</span> <span><kbd>Espaço</kbd> pular</span> <span><kbd>Q E X</kbd> habilidades</span> <span><kbd>R</kbd> recarregar</span> <span><kbd>1 2 3</kbd> trocar de arma</span> <span><kbd>4 a 7</kbd> granadas</span> <span><kbd>F</kbd> plantar e desarmar</span> <span><kbd>Tab</kbd> placar</span> <span><kbd>Esc</kbd> pausa</span></p>
+  </div></div>
+</div>
+
+<div id="cria" hidden><header><h2 id="ct"></h2><button class="bt" id="cpronto">Pronto</button></header><div id="cc"></div></div>
+
+<div id="hud" hidden>
+  <canvas id="mapa"></canvas><span class="ver sh" id="verj" data-v="v"></span>
+  <div id="ouro" class="sh"></div>
+  <div id="chat" class="sh"></div>
+  <div id="topo"><div class="vivos" id="va"></div><div class="pl sh" id="pa">0</div><div id="tempo">0:00</div><div class="pl sh" id="pb">0</div><div class="vivos" id="vb"></div></div>
+  <div id="feed"></div>
+  <div id="aviso" class="sh"><b></b><span></span></div>
+  <div id="vida"><div id="arma" class="sh"><span id="an"></span><span id="it"></span></div><div class="bar"><i id="hp"></i><i id="ar"></i><b id="hn"></b></div><div id="mun" class="sh"></div></div>
+  <div id="ctl">
+    <button class="sk" id="sq"></button><button class="sk" id="se"></button><button class="sk" id="sx"></button>
+    <button class="sk t" id="bf" aria-label="Atirar"></button><button class="sk t" id="bj" aria-label="Pular"></button><button class="sk t" id="br" aria-label="Recarregar"></button><button class="sk t" id="bw" aria-label="Trocar de arma"></button><button class="sk t" id="bz" aria-label="Mira"></button>
+  </div>
+  <div id="gran"></div>
+  <button id="acao" hidden><i></i><span></span></button>
+  <div id="morto" class="sh" hidden><span></span><button class="bt" id="pular">Acelerar</button></div>
+  <button id="pausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+
+<div id="clica" class="sh" hidden>Clique para mirar</div>
+<div id="ptab" hidden><div class="tb" id="ptb"></div></div>
+
+<div class="pn" id="pulo" hidden><div>
+  <header><h2>Onde cair?</h2><button class="bt" id="pbora">Embarcar (<span id="pt">25</span>)</button></header>
+  <p>Toque no mapa para marcar. O balão segue a linha branca, e você pula quando quiser. Todo mundo começa só com a faca, então caia perto das casas. O andar de cima guarda armas melhores, e o dragão guarda uma lendária. Destino: <b id="pl"></b></p>
+  <canvas id="pm" width="768" height="768" aria-label="Mapa da ilha"></canvas>
+</div></div>
+
+<div class="pn" id="loja" hidden><div>
+  <header><h2><span id="lt">Loja</span> <b id="lo"></b></h2><button class="bt" id="pronto">Bora</button></header>
+  <p id="papel"></p>
+  <div id="plano"><span>Chamar o time para o</span><div class="sg" role="radiogroup" aria-label="Bomb"><button data-s="0" role="radio">A</button><button data-s="1" role="radio">B</button></div></div>
+  <h3>Armas</h3><div class="gr" id="ga"></div>
+  <h3>Acessórios</h3><div class="gr" id="gc"></div>
+  <h3>Granadas</h3><div class="gr" id="gg"></div>
+  <h3>Itens</h3><div class="gr" id="gi"></div>
+</div></div>
+
+<div id="fps" class="sh" hidden></div>
+<div class="pn" id="opc" hidden><div>
+  <h2 id="opt">Pausa</h2>
+  <div id="aju"><label class="ln">Sensibilidade <input type="range" id="sens" min="0.3" max="2.5" step="0.1"></label>
+  <div class="ln">Tiro automático <div class="sg" id="oauto"><button data-v="1">Sim</button><button data-v="0">Não</button></div></div>
+  <label class="ln">Gráfico <select id="ograf"></select></label>
+  <div class="ln">Mostrar quadros por segundo <div class="sg" id="ofps"><button data-v="1">Sim</button><button data-v="0">Não</button></div></div>
+  <label class="ln">Volume dos sons <input type="range" id="vsom" min="0" max="1" step="0.05"></label>
+  <label class="ln">Volume da música <input type="range" id="vmus" min="0" max="1" step="0.05"></label></div>
+  <div class="row"><button class="bt" id="volta">Continuar</button><button class="bt sec" id="cheia">Tela cheia</button><button class="bt sec" id="sair">Sair da partida</button></div>
+  <p id="teclas"></p>
+  <p class="ver" data-v="Rush no Mid, versão "></p>
+</div></div>
+
+<div id="dica" hidden><div><small id="dn"></small><b id="dt"></b></div><button class="bt sec" id="dpula">Pular treino</button></div>
+<div class="pn" id="mis" hidden><div>
+  <div class="cab"><h2>Missões do dia</h2><button class="bt" id="fmis">Voltar</button></div>
+  <p>Mudam toda meia-noite. O XP vai para o campeão que você estiver usando.</p><ul class="ml" id="mil"></ul>
+  <h3>Nível dos campeões</h3><ul class="ml du" id="mic"></ul>
+</div></div>
+
+<div class="pn" id="sobre" hidden><div>
+  <div class="cab"><h2>Sobre</h2><button class="bt" id="fsobre">Voltar</button></div>
+  <p>Rush no Mid mistura tiro tático com campeões e habilidades. <span class="ver" data-v="Versão "></span>.</p>
+  <h3>Modelos dos personagens</h3>
+  <p>Os oito campeões e as animações deles foram criados por <b>Quaternius</b>, que libera tudo de graça em domínio público (CC0 1.0). O dragão da ilha também é dele, do pacote <a href="https://opengameart.org/content/lowpoly-animated-monsters" target="_blank" rel="noopener">LowPoly Animated Monsters</a>. Valeu, Quaternius!</p>
+  <ul><li>Brutus, Lyra, Orin, Nihil, Kenzo e Vesper: <a href="https://opengameart.org/content/lowpoly-rpg-characters" target="_blank" rel="noopener">LowPoly RPG Characters</a></li><li>MK-80 e G-30RGE: <a href="https://opengameart.org/content/animated-mech-pack" target="_blank" rel="noopener">Animated Mech Pack</a></li><li>Apoie o criador: <a href="https://www.patreon.com/quaternius" target="_blank" rel="noopener">patreon.com/quaternius</a></li></ul>
+  <p>Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.</p>
+  <h3>Modelos das armas</h3>
+  <p>As armas são de artistas do OpenGameArt. Reduzimos os modelos e as texturas para rodar no celular, mudamos a cor da sniper e pusemos a luneta da M4.</p>
+  <ul><li>Faca: <a href="https://opengameart.org/content/m9-knife-pbr" target="_blank" rel="noopener">M9 Knife (PBR)</a>, de khairul169 (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>Pistola: <a href="https://opengameart.org/content/pistol-5" target="_blank" rel="noopener">Pistol</a>, de loafbrr_1 (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>Magnum: <a href="https://opengameart.org/content/desert-eagle-0" target="_blank" rel="noopener">Desert Eagle</a>, de SirDraco65 (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>Metralha: <a href="https://opengameart.org/content/submachine-gun-scorpion-inspired" target="_blank" rel="noopener">Submachine gun (Scorpion inspired)</a>, de Kutejnikov (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</li><li>Escopeta: <a href="https://opengameart.org/content/shotgun-1" target="_blank" rel="noopener">Shotgun</a>, de MikeMoon (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>AK: <a href="https://opengameart.org/content/ak-trio-pack" target="_blank" rel="noopener">AK Trio Pack</a>, de mightydinosaurcol (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li><li>M4: <a href="https://opengameart.org/content/m4a1-assault-rifle" target="_blank" rel="noopener">M4A1 Assault Rifle</a>, de nisu (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>M60: <a href="https://opengameart.org/content/m60-machine-gun" target="_blank" rel="noopener">M60 Machine Gun</a>, de mightydinosaurcol (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</li><li>RPG: <a href="https://opengameart.org/content/low-poly-rpg7" target="_blank" rel="noopener">Low Poly RPG7</a>, de Lucian Pavel (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>Besta: <a href="https://opengameart.org/content/hunting-crossbow-with-bolt" target="_blank" rel="noopener">Hunting crossbow with bolt</a>, de StormKMD (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</li><li>Sniper: <a href="https://opengameart.org/content/m24a3-lowpoly" target="_blank" rel="noopener">M24A3 lowpoly</a>, de 6666 (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li></ul>
+  <h3>Vozes</h3>
+  <p>Gravadas por gente do OpenGameArt e liberadas de graça. Cortamos, igualamos o volume e mudamos o tom de cada campeão.</p>
+  <ul><li>Robôs: <a href="https://opengameart.org/content/robot-voice-pack" target="_blank" rel="noopener">Robot Voice Pack</a>, de Cough-E, e <a href="https://opengameart.org/content/robot-voice" target="_blank" rel="noopener">Robot voice</a>, de SomeUnusualGames (CC0)</li><li>Gritos: <a href="https://opengameart.org/content/male-gruntyelling-sounds" target="_blank" rel="noopener">Male Grunt/Yelling sounds</a>, de HaelDB, e <a href="https://opengameart.org/content/grunts-male-death-and-pain" target="_blank" rel="noopener">Grunts of male death and pain</a>, de thebardofblasphemy (CC0)</li><li>Lyra: <a href="https://opengameart.org/content/female-rpg-voice-starter-pack" target="_blank" rel="noopener">Female RPG Voice Starter Pack</a>, de cicifyre (CC0), e <a href="https://opengameart.org/content/female-screams" target="_blank" rel="noopener">Female screams</a>, reunidos por congusbongus, com sons de tcrocker68, pushkin e Archeos (CC BY 3.0 na página, CC0 nos originais)</li><li>Risada do Nihil: <a href="https://opengameart.org/content/maniacal-laughter-pack-1" target="_blank" rel="noopener">Maniacal Laughter Pack 1</a>, de Nocturnal_Vanguard (CC0)</li></ul>
+  <h3>Sons e música</h3>
+  <p>Cortamos os trechos, igualamos o volume e mudamos o tom de alguns.</p>
+  <ul><li>Tiros: <a href="https://opengameart.org/content/the-free-firearm-sound-library" target="_blank" rel="noopener">The Free Firearm Sound Library</a>, de Ben Jaszczak e equipe (CC0)</li><li>Recargas: <a href="https://opengameart.org/content/gun-reload-sounds" target="_blank" rel="noopener">Gun reload sounds</a>, de SpringySpringo, <a href="https://opengameart.org/content/handgun-reload-sound-effect" target="_blank" rel="noopener">Handgun reload</a> e <a href="https://opengameart.org/content/shotgun-reload-sound-effects" target="_blank" rel="noopener">Shotgun reload</a>, de zer0_sol (CC0)</li><li>Besta: <a href="https://opengameart.org/content/crossbow-shot" target="_blank" rel="noopener">Crossbow Shot</a>, de spookymodem (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li><li>Explosões: <a href="https://opengameart.org/content/2-high-quality-explosions" target="_blank" rel="noopener">2 High Quality Explosions</a>, de Michel Baradari (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li><li>Música do menu: <a href="https://opengameart.org/content/tribal" target="_blank" rel="noopener">Tribal</a>, de Of Far Different Nature (CC0)</li><li>Música da partida: <a href="https://opengameart.org/content/jungle-battle-loop" target="_blank" rel="noopener">Jungle Battle Loop</a>, de omfgdude (CC0)</li></ul>
+  <h3>Tecnologia</h3>
+  <p>Gráficos em 3D com <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (licença MIT).</p>
+</div></div>
+
+<div class="pn" id="fim" hidden><div>
+  <div class="cab"><div><h2 id="ft"></h2><p id="fs" style="font-size:19px;font-weight:700"></p></div><div class="row"><button class="bt" id="denovo">Jogar de novo</button><button class="bt sec" id="trocar">Trocar campeão</button></div></div>
+  <div class="tb" id="placar"></div>
+</div></div>
+
+<div id="carrega"><h2>Rush no Mid</h2><p>Carregando os campeões</p><p class="ver" data-v="Versão "></p></div>

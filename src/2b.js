@@ -1,0 +1,135 @@
+// ===================== acessórios =====================
+// y,z = centro da cabeça; r = raio
+const AC_={
+  escuros:(y,z,r)=>[['b','#14181c',r*.48,y+.05,z-r*.96,r*.84,.09,.05],['b','#14181c',-r*.48,y+.05,z-r*.96,r*.84,.09,.05],['b','#14181c',0,y+.075,z-r*.96,r*.5,.025,.04],['b','#14181c',r*.98,y+.06,z-r*.4,.025,.03,r*1.2],['b','#14181c',-r*.98,y+.06,z-r*.4,.025,.03,r*1.2],['b','#7fd8ff',r*.6,y+.07,z-r*.96-.027,.05,.02,.01,0,0,.6]],
+  grau:(y,z,r)=>[...[1,-1].map(s=>['t','#22262a',s*r*.48,y+.04,z-r*1.02,r*.85,r*.85,.25]),['b','#22262a',0,y+.05,z-r*1.04,r*.3,.02,.02],['b','#22262a',r*.98,y+.05,z-r*.4,.02,.025,r*1.2],['b','#22262a',-r*.98,y+.05,z-r*.4,.02,.025,r*1.2]],
+  bigode:(y,z,r,c)=>[1,-1].map(s=>['s',c,s*r*.38,y-r*.38,z-r*1.0,r*.8,r*.3,r*.3,0,0,s*-.35]),
+  coroa:(y,z,r)=>{const o=[['t','#ffd23f',0,y+r*.86,z,r*1.75,r*1.75,.9,PI/2]];for(let i=0;i<7;i++){const a=i/7*2*PI;o.push(['k','#ffd23f',cos(a)*r*.86,y+r*1.15,z+sin(a)*r*.86,.07,.17,.07],['h',i%2?'#ff3f6a':'#35c9ff',cos(a)*r*.98,y+r*.88,z+sin(a)*r*.98,.045])}return o},
+  cartola:(y,z,r,c)=>[['c',c,0,y+r*.86,z,r*3,.035,r*3],['c',c,0,y+r*1.75,z,r*1.8,r*1.75,r*1.8],['c','#e0263a',0,y+r*1.1,z,r*1.84,.07,r*1.84]],
+  bone:(y,z,r,c)=>[['s',c,0,y+r*.42,z+.01,r*2.2,r*1.5,r*2.2],['b',c,0,y+r*.48,z-r*1.35,r*1.5,.035,r*1.1,.12],['s','#ffffff',0,y+r*1.14,z,.05]],
+  palha:(y,z,r)=>[['c','#e8c25a',0,y+r*.72,z,r*4,.035,r*4,.05],['f','#f2d274',0,y+r*1.15,z,r*1.9,r*.9,r*1.9],['c','#c8371d',0,y+r*.86,z,r*1.94,.06,r*1.94]],
+  moicano:(y,z,r,c)=>[-1.1,-.7,-.3,.1,.5,.9,1.3].map(a=>['k',c,0,y+cos(a)*r*1.15,z+sin(a)*r*1.05,.09,r*1.5,r*.7,a]),
+  black:(y,z,r,c)=>[['i',c,0,y+r*.75,z+r*.35,r*3.1,r*2.6,r*2.7],['i',c,r*.95,y+r*.2,z+r*.35,r*1.3],['i',c,-r*.95,y+r*.2,z+r*.35,r*1.3]],
+  longo:(y,z,r,c)=>[['s',c,0,y+r*.5,z+r*.25,r*2.3,r*1.7,r*2.1],['s',c,0,y-r*1.1,z+r*1.0,r*2.1,r*3.6,r*.9],['s',c,r*.98,y-r*.5,z+r*.2,r*.55,r*2.4,r*.8],['s',c,-r*.98,y-r*.5,z+r*.2,r*.55,r*2.4,r*.8]],
+  fone:(y,z,r,c)=>[['t','#22262a',0,y+r*.1,z,r*2.35,r*2.35,.5],['c',c,r*1.1,y,z,r*.95,.09,r*.95,0,0,PI/2],['c',c,-r*1.1,y,z,r*.95,.09,r*.95,0,0,PI/2],['b','#22262a',r*.9,y-r*.5,z-r*.75,.02,.02,r*1.1,-.2],['s','#ff3f3f',r*.7,y-r*.6,z-r*1.15,.05]],
+  chifre:(y,z,r)=>[1,-1].map(s=>['k','#e9dcb8',s*r*.85,y+r*1.0,z,.11,.34,.11,0,0,-s*.45]),
+  capa:(y,z,r,c)=>[['b',c,0,.95,.3,.62,.82,.035,-.16],['b',c,0,1.33,.2,.5,.08,.16]],
+  asas:(y,z,r,c)=>[1,-1].flatMap(s=>[0,1,2].map(i=>['k',c,s*(.36+i*.05),1.3-i*.17,.3,.2,.75-i*.13,.05,0,0,-s*(1.05+i*.35)])),
+  jato:()=>[1,-1].flatMap(s=>[['c','#c9d2d4',s*.13,1.08,.29,.18,.46,.18],['k','#e0452f',s*.13,1.39,.29,.18,.18,.18],['k','#ffb52e',s*.13,.72,.29,.14,.3,.14,PI]])
+};
+// ===================== modelos com esqueleto =====================
+// cabeça de cada modelo: [altura do centro, z, raio], para chapéus e óculos
+const CABECA={brutus:[1.67,-.02,.215],lyra:[1.55,-.02,.215],orin:[1.66,-.02,.23],nihil:[1.63,-.02,.215],kenzo:[1.56,-.02,.23],vesper:[1.53,-.02,.225],mike:[1.88,-.06,.2],george:[1.98,-.02,.17]};
+const MOD={},V1=V(1,1,1);
+function modelo(k){
+  if(MOD[k])return MOD[k];const D=DADOS[k],b=atob(D.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  const nb=D.p.length;let o=0;const le=(T,n)=>{const a=new T(u.buffer,o,n);o+=n*T.BYTES_PER_ELEMENT;return a};
+  const p=le(Int16Array,D.nv*3),uv=le(Uint16Array,D.nv*2),ix=le(Uint16Array,D.ni),clips={};for(const c in D.c)clips[c]={d:D.c[c][0],n:D.c[c][1],a:le(Int16Array,D.c[c][1]*nb*7)};
+  const n=le(Int8Array,D.nv*3),si=le(Uint8Array,D.nv*4),sw=le(Uint8Array,D.nv*4),g=new THREE.BufferGeometry(),A=(q,a,s,nz)=>g.setAttribute(q,new THREE.BufferAttribute(a,s,nz));
+  A('position',Float32Array.from(p,x=>x/8192),3);A('normal',Float32Array.from(n,x=>x/127),3);A('uv',Float32Array.from(uv,x=>x/65535),2);A('skinIndex',si,4);A('skinWeight',sw,4,true);g.setIndex(new THREE.BufferAttribute(ix,1));
+  // normais suavizadas só para o contorno, para ele não abrir nas quinas
+  const gc=new THREE.BufferGeometry(),ns=new Float32Array(D.nv*3),so={};for(const a of['position','skinIndex','skinWeight'])gc.setAttribute(a,g.attributes[a]);gc.setIndex(g.index);
+  for(let i=0;i<D.nv;i++){const q=(p[i*3]>>4)+'_'+(p[i*3+1]>>4)+'_'+(p[i*3+2]>>4),a=so[q]||(so[q]=[0,0,0,[]]);for(let j=0;j<3;j++)a[j]+=n[i*3+j];a[3].push(i)}
+  for(const q in so){const a=so[q],l=hypot(a[0],a[1],a[2])||1;for(const i of a[3])for(let j=0;j<3;j++)ns[i*3+j]=a[j]/l}gc.setAttribute('normal',new THREE.BufferAttribute(ns,3));
+  const rest=D.r.map(r=>new THREE.Matrix4().compose(V(r[0],r[1],r[2]),new THREE.Quaternion(r[3],r[4],r[5],r[6]),V1)),id=Object.fromEntries(D.o.map((x,i)=>[x,i]));
+  const M=MOD[k]={k,g,gc,nb,pai:D.p,o:D.o,id,rest,inv:rest.map(m=>m.clone().invert()),clips,mira:null,
+    sup:D.o.map(x=>/Abdomen|Torso|Chest|Neck|Head/.test(x)?1:0),bra:D.o.map(x=>/Shoulder|UpperArm|LowerArm|Fist/.test(x)?x.endsWith('L')?1:2:0),peito:D.p[id.ShoulderR]};
+  // rotação do pai do tronco no repouso, para inclinar a mira no eixo certo
+  const pt=id.Abdomen!=null?id.Abdomen:id.Torso;M.tronco=pt;M.tq=D.p[pt]<0?new THREE.Quaternion():new THREE.Quaternion().setFromRotationMatrix(rest[D.p[pt]]);M.tqi=M.tq.clone().invert();
+  // ponta das mãos, no espaço do osso
+  M.mao={};for(const l of 'LR'){const i=id['Fist'+l]!=null?id['Fist'+l]:id['LowerArm'+l],v=V(),z=[];for(let j=0;j<D.nv;j++)if(si[j*4]===i&&sw[j*4]>200)z.push(V(p[j*3]/8192,p[j*3+1]/8192,p[j*3+2]/8192).applyMatrix4(M.inv[i]));z.sort((a,b)=>b.lengthSq()-a.lengthSq());const m=z.slice(0,Math.ceil(z.length*(id['Fist'+l]!=null?.8:.35)));for(const q of m)v.add(q);M.mao[l]=[i,v.divideScalar(m.length||1)]}
+  preparaMira(M);return M;
+}
+// ---------- skins: recolorem a textura em matiz, saturação e luz ----------
+const IMG={},TXS={};
+const abreImg=t=>{const i=new Image();i.src='data:image/webp;base64,'+t;return i.decode().then(()=>i)};
+const carregaImgs=()=>Promise.all([...Object.keys(DADOS).map(k=>abreImg(DADOS[k].t).then(i=>{IMG[k]=i})),...Object.keys(ARMAS3D).map(k=>abreImg(ARMAS3D[k].t).then(i=>montaArma(k,i)))]);
+function textura(k,op){
+  const ch=k+(op?JSON.stringify(op):'');if(TXS[ch])return TXS[ch];
+  return TXS[ch]=tex(tela(512,512,g=>{g.drawImage(IMG[k],0,0);if(!op)return;const im=g.getImageData(0,0,512,512),d=im.data;
+    for(let i=0;i<d.length;i+=4){const r=d[i]/255,v=d[i+1]/255,b=d[i+2]/255,M=max(r,v,b),m=min(r,v,b),D=M-m;let l=(M+m)/2,s=D?D/(1-abs(2*l-1)):0,h=D?(M===r?((v-b)/D+6)%6:M===v?(b-r)/D+2:(r-v)/D+4)/6:0;
+      if(op.p&&h>.02&&h<.13&&s>.22&&l>.5)continue;if(op.H!=null)h=op.H;h=(h+(op.h||0)+1)%1;s=clamp(s*(op.s==null?1:op.s)+(op.s0||0),0,1);l=clamp(l*(op.l||1)+(op.l0||0),0,1);
+      const c=(1-abs(2*l-1))*s,x=c*(1-abs(h*6%2-1)),q=l-c/2,t=floor(h*6)%6,z=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][t];d[i]=(z[0]+q)*255;d[i+1]=(z[1]+q)*255;d[i+2]=(z[2]+q)*255}
+    g.putImageData(im,0,0)}));
+}
+const MATS={};
+function mats(k,op){const ch=k+(op?JSON.stringify(op):'');if(MATS[ch])return MATS[ch];const map=textura(k,op),n=new THREE.MeshLambertMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:op&&op.e||.22});
+  return MATS[ch]={n,dor:new THREE.MeshLambertMaterial({map,emissive:0xff5030,emissiveIntensity:.8}),some:new THREE.MeshLambertMaterial({map,transparent:true,opacity:.28,depthWrite:false})}}
+// nv: nível do campeão que libera a skin. n: nome, c: troca de cores, a: acessórios, pele: mão na primeira pessoa
+const SKINS={
+  brutus:[{n:'Cavaleiro'},{n:'Operador',c:{H:.27,s:.55,l:.85,p:1},a:[['escuros'],['fone','#3d4a2c']],pele:0x3d4a2c},{n:'Rei de Ouro',c:{H:.12,s0:.5,l:1.35,p:1},a:[['coroa'],['capa','#8f1d2c']],pele:0xc99a2e},{n:'Cavaleiro Rubro',c:{H:.98,s0:.45,l:.95,p:1},a:[['chifre'],['capa','#1a1416']],pele:0x8a2430},{n:'Veterano de Guerra',nv:3,c:{H:.08,s:.7,l:.7,p:1},a:[['chifre'],['escuros']],pele:0x6a4a2c},{n:'Titã de Cristal',nv:6,c:{H:.5,s0:.55,l:1.5,p:1,e:.75},a:[['coroa'],['asas','#7af0ff']],pele:0x5fd8e8}],
+  lyra:[{n:'Caçadora'},{n:'Patrulha',c:{H:.58,s:.8,p:1},a:[['bone','#1f3f7a'],['escuros']],pele:0x2f4a78},{n:'Rosa Choque',c:{H:.92,s:1.3,l:1.15,p:1},a:[['fone','#35e0ff']],pele:0xc24a86},{n:'Asa Branca',c:{s:.15,l:1.7,p:1},a:[['asas','#ffffff']],pele:0xd8dde0},{n:'Guarda da Mata',nv:3,c:{H:.36,s0:.3,l:.8,p:1},a:[['palha'],['capa','#24492c']],pele:0x2f6a48},{n:'Fênix',nv:6,c:{H:.06,s0:.6,l:1.35,p:1,e:.75},a:[['coroa'],['asas','#ff8a1f']],pele:0xf0761f}],
+  orin:[{n:'Arquimago'},{n:'Mago do Gelo',c:{H:.52,s:.7,l:1.5,p:1},a:[['coroa']],pele:0x9fd8e8},{n:'Mago da Brasa',c:{H:.03,s:1.1,l:1.05,p:1},a:[['cartola','#2a1512']],pele:0x9a3a1c},{n:'Vovô Tático',c:{H:.25,s:.5,l:.9,p:1},a:[['escuros'],['fone','#22262a'],['jato']],pele:0x4a5638},{n:'Conselheiro',nv:3,c:{H:.8,s0:.25,l:.8,p:1},a:[['cartola','#3a1d4a'],['grau']],pele:0x5f3a78},{n:'Senhor da Aurora',nv:6,c:{H:.45,s0:.5,l:1.5,p:1,e:.75},a:[['coroa'],['capa','#7a4dff']],pele:0x59e0b8}],
+  nihil:[{n:'Sem Rosto'},{n:'Praga Verde',c:{H:.3,s0:.4,l:.95},a:[['capa','#1c3a1a']],pele:0x4f8a3a},{n:'Vazio Roxo',c:{H:.77,s0:.45,l:.85},a:[['chifre']],pele:0x6a3f9a},{n:'Ossos de Ouro',c:{H:.12,s0:.55,l:1.2},a:[['coroa'],['escuros']],pele:0xc99a2e},{n:'Coveiro',nv:3,c:{s:.2,l:.55},a:[['cartola','#15181a']],pele:0x3a3f42},{n:'Eclipse',nv:6,c:{H:.99,s0:.6,l:.9,e:.8},a:[['chifre'],['asas','#ff2f4a']],pele:0xc42a3a}],
+  kenzo:[{n:'Mestre'},{n:'Dragão Azul',c:{H:.6,s:1.3,p:1},a:[['palha']],pele:0x2f5f9a},{n:'Sensei Praiano',c:{h:.42,s:1.1,l:1.1,p:1},a:[['escuros'],['palha']],pele:0x3f8a7a},{n:'Punho de Fogo',c:{H:.02,s:1.7,p:1},a:[['moicano','#ff7a1f']],pele:0xb03a1a},{n:'Monge da Neve',nv:3,c:{s:.2,l:1.6,p:1},a:[['palha'],['capa','#c8d8e4']],pele:0xc9d4da},{n:'Imperador do Raio',nv:6,c:{H:.14,s0:.7,l:1.45,p:1,e:.75},a:[['coroa'],['asas','#ffe04a']],pele:0xf2cc33}],
+  vesper:[{n:'Sombra Rubra'},{n:'Agente',c:{s:0,l:1.1},a:[['escuros'],['fone','#22262a']],pele:0x3a3a40},{n:'Veneno',c:{H:.32,s:.9,l:1.3},a:[['capa','#163a1c']],pele:0x2f7a35},{n:'Neon',c:{H:.83,s:1.1,l:1.7},a:[['asas','#35e0ff']],pele:0xb03fc8},{n:'Corvo',nv:3,c:{H:.6,s:.35,l:.6},a:[['asas','#1c2230']],pele:0x2a3040},{n:'Fantasma',nv:6,c:{H:.47,s0:.5,l:2.1,e:.85},a:[['chifre'],['capa','#bffff0']],pele:0x8af5dc}],
+  mike:[{n:'Guarda-costas'},{n:'Camuflado',c:{H:.24,s:.9,l:.8},a:[['bone','#4a5a2a']],pele:0x5a6a35},{n:'Resgate',c:{H:.04,s0:.5,l:1.05},a:[['jato']],pele:0xd85a2a},{n:'Noturno',c:{H:.62,s:.6,l:.42},a:[['cartola','#14181c']],pele:0x2a3350},{n:'Obra Pesada',nv:3,c:{H:.13,s0:.6,l:1.1},a:[['bone','#e8b52e'],['jato']],pele:0xe0a92a},{n:'Núcleo Vivo',nv:6,c:{H:.4,s0:.6,l:1.2,e:.8},a:[['coroa'],['jato']],pele:0x3fe08a}],
+  george:[{n:'Batedor'},{n:'Deserto',c:{H:.1,s:1.4,l:1.25},a:[['palha']],pele:0xc2a05a},{n:'Ártico',c:{s:.12,l:1.75},a:[['fone','#2f7fe0']],pele:0xd8e0e4},{n:'Protótipo X',c:{H:.75,s0:.35,l:.8},a:[['asas','#ff7a1f']],pele:0x5f3fa0},{n:'Patrulha Rodoviária',nv:3,c:{H:.62,s0:.35,l:.9},a:[['bone','#1f3f7a'],['escuros']],pele:0x3a5a9a},{n:'Supernova',nv:6,c:{H:.9,s0:.6,l:1.3,e:.8},a:[['asas','#ff5fc8'],['chifre']],pele:0xf04fa8}]
+};
+// ---------- personagem criado pelo jogador ----------
+const CORES={original:['Original',null,'#8a96a0'],vermelho:['Vermelho',{H:.99,s0:.4,p:1},'#c8322d'],laranja:['Laranja',{H:.07,s0:.45,l:1.15,p:1},'#ef7d24'],ouro:['Dourado',{H:.12,s0:.5,l:1.3,p:1},'#e8b52e'],verde:['Verde',{H:.32,s0:.3,p:1},'#3f9a3f'],agua:['Turquesa',{H:.49,s0:.35,l:1.1,p:1},'#2fb3a8'],azul:['Azul',{H:.6,s0:.4,p:1},'#2f6fd8'],roxo:['Roxo',{H:.75,s0:.35,p:1},'#7a45c8'],rosa:['Rosa',{H:.92,s0:.4,l:1.25,p:1},'#ec6aa8'],branco:['Branco',{s:.08,l:1.8,p:1},'#f4f4ee'],preto:['Preto',{s:.2,l:.45,p:1},'#23262b']};
+const EDIT={
+  base:['Personagem',{brutus:'Cavaleiro',lyra:'Caçadora',orin:'Mago',nihil:'Mascarado',kenzo:'Monge',vesper:'Encapuzado',mike:'Robô parrudo',george:'Robô batedor'}],
+  corpo:['Corpo',{normal:'Normal',forte:'Fortão',baixo:'Baixinho'}],
+  topo:['Cabelo ou chapéu',{nada:'Nada',moicano:'Moicano',black:'Black power',bone:'Boné',cartola:'Cartola',palha:'Palha',coroa:'Coroa',chifre:'Chifres'}],
+  rosto:['Rosto',{nada:'Nada',escuros:'Óculos escuros',grau:'Óculos de grau',bigode:'Bigode',fone:'Fone'}],
+  costas:['Costas',{nada:'Nada',capa:'Capa',asas:'Asas',jato:'Jato'}]
+};
+const EDCOR={cor:'Cor da roupa',ccab:'Cor do chapéu e da capa'};
+const MEU0={nome:'Meu herói',base:'brutus',corpo:'normal',topo:'nada',rosto:'escuros',costas:'capa',cor:'azul',ccab:'vermelho',q:'orin',e:'vesper',x:'george'};
+// k: escala do modelo
+const CORPOS={normal:{hp:160,vel:1,r:.36,k:1,t:'160 de vida, velocidade normal'},forte:{hp:200,vel:.94,r:.44,k:1.1,t:'200 de vida, mais lento'},baixo:{hp:140,vel:1.07,r:.32,k:.86,t:'140 de vida, mais rápido'}};
+// modelo, cores, acessórios e escala de um campeão com a skin dada
+function visual(k,s){
+  if(k==='meu'){const f=CFG.meu,h=CORES[f.ccab][2],a=[];if(f.topo!=='nada')a.push([f.topo,h]);if(f.rosto!=='nada')a.push([f.rosto,h]);if(f.costas!=='nada')a.push([f.costas,f.costas==='asas'?'#ffffff':h]);return{m:f.base,c:CORES[f.cor][1],a,k:CORPOS[f.corpo].k}}
+  const q=SKINS[k][s]||{};return{m:k,c:q.c,a:q.a||[],k:1};
+}
+const peleDe=(k,s)=>k==='meu'?CFG.meu.cor==='original'?CAMPEOES[CFG.meu.base].pele:COR(CORES[CFG.meu.cor][2]).getHex():((SKINS[k]||[])[s]||{}).pele||CAMPEOES[k].pele;
+// transforma a ficha criada em campeão jogável
+function aplicaMeu(){const f=CFG.meu,b=CORPOS[f.corpo],m=CAMPEOES[f.base];CAMPEOES.meu={n:f.nome||'Meu herói',c:f.nome||'Meu herói',papel:'feito por você',hp:b.hp,vel:b.vel,h:m.h*b.k,cr:m.cr*b.k,r:b.r,robo:m.robo,q:CAMPEOES[f.q].q,e:CAMPEOES[f.e].e,x:CAMPEOES[f.x].x};HAB.meu={q:HAB[f.q].q,e:HAB[f.e].e,x:HAB[f.x].x}}
+
+// ===================== animação =====================
+const quadroDe=(C,u,lp)=>{const x=lp?((u%1)+1)%1*C.n:clamp(u,0,1)*(C.n-1),a=floor(x)%C.n;return[C.a,a,lp?(a+1)%C.n:min(C.n-1,a+1),x-floor(x)]};
+const PO=new Float32Array(7),PS=new Float32Array(7);
+// mistura em PO a pose do osso i no quadro q, com peso w
+function mistura(q,nb,i,w){
+  if(w<=0)return;const [A,a,b,f]=q,x=(a*nb+i)*7,y=(b*nb+i)*7;let d=0;for(let j=3;j<7;j++)d+=A[x+j]*A[y+j];const sg=d<0?-1:1;
+  for(let j=0;j<3;j++)PS[j]=(A[x+j]*(1-f)+A[y+j]*f)/8192;for(let j=3;j<7;j++)PS[j]=(A[x+j]*(1-f)+A[y+j]*f*sg)/32767;
+  if(w>=1){PO.set(PS);return}d=0;for(let j=3;j<7;j++)d+=PO[j]*PS[j];const s2=d<0?-1:1;for(let j=0;j<7;j++)PO[j]=PO[j]*(1-w)+PS[j]*w*(j>2?s2:1);
+}
+const Q_a=new THREE.Quaternion(),Q_b=new THREE.Quaternion(),Q_x=V(1,0,0),Q_y=V(0,1,0),Q_z=V(0,0,1);
+// e: t tempo parado, m peso da corrida, f passada, firme 0..1 (tronco parado para atirar), um [clipe, avanço] de corpo inteiro, gesto 0..1, rec 0..1 recarga, pitch, giro
+function anima(g,e){
+  const M=g.M,K=M.clips,id=quadroDe(K.idle,(e.t||0)/K.idle.d,1),ru=e.m>0?quadroDe(K.run,e.f||0,1):null,um=e.um?quadroDe(K[e.um[0]],e.um[1],0):null,so=e.gesto>0?quadroDe(K.soco,1-e.gesto,0):null,mi=M.mira[e.curta?'c':'l'];
+  for(let i=0;i<M.nb;i++){const o=g.ossos[i],br=M.bra[i];
+    if(um&&(br||M.sup[i]))mistura(um,M.nb,i,1);else{mistura(id,M.nb,i,1);if(ru)mistura(ru,M.nb,i,e.m*(M.sup[i]?.3*(1-(e.firme||0)):1))}
+    o.position.set(PO[0],PO[1],PO[2]);o.quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize();
+    if(br&&!um&&!e.solto){const w=br===1&&so?min(1,e.gesto*3,(1-e.gesto)*5):0,q=mi.q[i];if(w>0){PO.set([0,0,0,0,0,0,1]);mistura(so,M.nb,i,1);Q_b.set(PO[3],PO[4],PO[5],PO[6]).normalize();o.quaternion.copy(q).slerp(Q_b,w)}else{o.quaternion.copy(q);if(br===1&&e.rec>0&&!e.curta)o.quaternion.slerp(M.mira.c.q[i],e.rec)}}
+    if(i===M.tronco&&!um){Q_a.setFromAxisAngle(Q_x,(e.pitch||0)*.85);if(e.giro)Q_a.premultiply(Q_b.setFromAxisAngle(Q_y,e.giro));Q_a.premultiply(M.tqi).multiply(M.tq);o.quaternion.premultiply(Q_a)}
+  }
+  const co=e.coice||0;g.arma.quaternion.copy(mi.gq).multiply(Q_b.setFromAxisAngle(Q_x,co*.07+(e.rec||0)*.4));if(e.rec>0)g.arma.quaternion.multiply(Q_b.setFromAxisAngle(Q_z,-e.rec*.45));g.arma.position.copy(mi.gp).addScaledVector(mi.gz,co*.06);
+}
+// resolve os dois braços segurando a arma (IK de duas juntas), uma vez por modelo
+function preparaMira(M){
+  M.mira={};const g=new THREE.Group(),os=ossosDe(M,g),mv=i=>os[i].getWorldPosition(V()),q0=()=>{const f=quadroDe(M.clips.idle,0,1);for(let i=0;i<M.nb;i++){mistura(f,M.nb,i,1);os[i].position.set(PO[0],PO[1],PO[2]);os[i].quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize()}g.updateMatrixWorld(true)};
+  const ponta=l=>M.mao[l][1].clone().applyMatrix4(os[M.mao[l][0]].matrixWorld),gira=(i,de,para)=>{const w=os[i].getWorldQuaternion(new THREE.Quaternion()),p=os[i].parent.getWorldQuaternion(new THREE.Quaternion()).invert();w.premultiply(new THREE.Quaternion().setFromUnitVectors(de.normalize(),para.normalize()));os[i].quaternion.copy(p.multiply(w));g.updateMatrixWorld(true)};
+  const alcance=l=>mv(M.id['UpperArm'+l]).distanceTo(mv(M.id['LowerArm'+l]))+mv(M.id['LowerArm'+l]).distanceTo(ponta(l));
+  const ik=(l,alvo,lado)=>{const A=M.id['UpperArm'+l],B=M.id['LowerArm'+l],s=mv(A),e=mv(B),h=ponta(l),a=s.distanceTo(e),b=e.distanceTo(h),v=alvo.clone().sub(s),d=clamp(v.length(),abs(a-b)*1.05+.01,(a+b)*.985);v.normalize();const x=(a*a-b*b+d*d)/(2*d),y=sqrt(max(0,a*a-x*x)),po=V(lado*.75,-1,.15);po.addScaledVector(v,-po.dot(v)).normalize();
+    const E=s.clone().addScaledVector(v,x).addScaledVector(po,y);gira(A,e.clone().sub(s),E.clone().sub(s));gira(B,ponta(l).sub(mv(B)),s.clone().addScaledVector(v,d).sub(mv(B)))};
+  for(const t of 'lc'){q0();const s=mv(M.id.UpperArmR),r=alcance('R'),c=t==='c',p=V(lerp(s.x,0,c?.6:.35),s.y-r*(c?.1:.3),s.z-r*(c?.82:.5));ik('R',p,1);const m=ponta('R'),ge=m.clone(),es=mv(M.id.UpperArmL),al=c?m.clone().add(V(-.05,-.02,-.02)):ge.clone().add(V(-.01,.045,-.36));
+    // a mão esquerda vai até onde o braço alcança no cano
+    if(!c){const R_=alcance('L')*.97;while(al.distanceTo(es)>R_&&al.z<ge.z-.05)al.z+=.02}ik('L',al,-1);
+    const pq=os[M.peito].getWorldQuaternion(new THREE.Quaternion()).invert(),gp=os[M.peito].worldToLocal(ge.clone()),q={};for(let i=0;i<M.nb;i++)if(M.bra[i])q[i]=os[i].quaternion.clone();M.mira[t]={q,gp,gq:pq,gz:V(0,0,1).applyQuaternion(pq)}}
+}
+function ossosDe(M,top){const os=M.pai.map(()=>new THREE.Bone());M.pai.forEach((p,i)=>(p<0?top:os[p]).add(os[i]));return os}
+const ACG={};
+// malha completa de um campeão
+const ESFERA=new THREE.Sphere(V(0,1,0),2.2);
+function boneco(k,time,skin){
+  const v=visual(k,skin||0),M=modelo(v.m),mt=mats(v.m,v.c),o=new THREE.Group(),top=new THREE.Group(),ossos=ossosDe(M,top),sk=new THREE.Skeleton(ossos,M.inv),corpo=new THREE.SkinnedMesh(M.g,mt.n),arma=new THREE.Mesh(GARMA.fuzil,MARMA.fuzil.n),fogo=fogoDe(),ac=[],I=new THREE.Matrix4();
+  corpo.boundingSphere=ESFERA;top.add(corpo);corpo.bind(sk,I);let cas=null;if(time!=null){cas=new THREE.SkinnedMesh(M.gc,CASCO[time?1:0]);cas.boundingSphere=ESFERA;top.add(cas);cas.bind(sk,I)}
+  arma.scale.setScalar(1.38);arma.add(fogo);ossos[M.peito].add(arma);
+  for(const [t,c] of v.a){const costas=t==='capa'||t==='asas'||t==='jato',ch=v.m+t+c,m=new THREE.Mesh(ACG[ch]||(ACG[ch]=monta(AC_[t](...CABECA[v.m],c))),matV),i=costas?M.peito:M.id.Head;m.matrixAutoUpdate=false;m.matrix.copy(M.inv[i]);if(costas&&CAMPEOES[v.m].robo)m.matrix.multiply(M4.makeTranslation(0,.25,.1));ossos[i].add(m);ac.push(m)}
+  const sapo=new THREE.Mesh(SAPO,matV);sapo.visible=false;top.scale.setScalar(v.k);o.add(sapo,top);const g={o,top,M,ossos,sk,corpo,cas,arma,fogo,sapo,ac,mt,k,curta:null,esc:v.k};anima(g,{t:0,m:0});return g;
+}
+const soltaBoneco=g=>{cena.remove(g.o);g.sk.dispose()};
