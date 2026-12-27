@@ -101,7 +101,7 @@ function lootTroca(c){let m=null,d=1.9;for(const i of S.loot||[]){if(i.fim||i.tr
 // ---------- dupla e esquadrão: cair e levantar ----------
 const caidoPerto=c=>S.eq>1?Cs.find(a=>a!==c&&a.vivo&&a.caido&&a.time===c.time&&dist(a,c)<1.9&&abs(a.y-c.y)<1.4):null;
 const podeCair=t=>S.modo==='br'&&S.eq>1&&!t.caido&&Cs.some(a=>a!==t&&a.time===t.time&&a.vivo&&!a.caido);
-function derruba(t,src,o){t.caido=1;t.hp=60;t.algozC=src&&src!==t&&src.k&&!src.monstro?src:null;t.algozW=o.w;t.mira=false;t.kitT=t.rec=t.fogoT=t.esc=t.escT=t.cura=t.giro=t.carga=t.sobre=0;t.faz=null;t.prot=.6;voz(t,'morte');if(src===EU){conta('caiu');SOM.matei()}
+function derruba(t,src,o){t.caido=1;t.hp=60;t.algozC=src&&src!==t&&src.k&&!src.monstro?src:null;t.algozW=o.w;t.mira=false;t.kitT=t.rec=t.fogoT=t.sangT=t.esc=t.escT=t.cura=t.giro=t.carga=t.sobre=0;t.faz=null;t.prot=.6;voz(t,'morte');if(src===EU){conta('caiu');SOM.matei()}
   some('feed',`<span class="${t.time?'b':'a'}">${esc(t.nick)}</span><i>${t.time?'caiu':'precisa de ajuda'}</i>`,src===EU||t===EU?'eu':'',5000);if(t===EU)aviso('Você caiu','Aguente firme até um parceiro chegar',2.6);else if(!t.time)aviso('',`${t.nick} caiu. ${TOQUE?'Chegue perto e segure o botão amarelo':'Chegue perto e segure F'}`,2.6);
   for(const a of Cs)if(a.b&&a.time===t.time)a.b.pensa=0}
 function levanta(a,c){a.caido=0;a.hp=a.mx*.45;a.prot=1.2;a.apanhou=S.agora;if(a.b){a.b.obj=null;a.b.pensa=0}anel(a.x,a.y+.1,a.z,0x6dffb0,2);if(a===EU||c===EU){SOM.ouro();aviso('',a===EU?`${c.nick} levantou você`:`Você levantou ${a.nick}`,1.8)}}

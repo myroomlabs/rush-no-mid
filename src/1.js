@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='3.0.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='3.1.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
@@ -14,6 +14,23 @@ const ARMAS={
   rojao:{n:'RPG',slot:1,preco:3600,dano:100,rpm:55,pente:2,rec:2.8,esp:.004,mov:.02,coice:.07,hs:1,proj:1,vel:.9,d:'Explode onde bater'},
   trovao:{n:'Sniper',slot:1,preco:4200,dano:165,rpm:44,pente:5,rec:3,esp:.05,mov:.06,coice:.07,hs:2.5,mira:1,vel:.88,d:'Um tiro derruba quase qualquer um. Use a mira'}
 };
+// arma branca de cada campeão (no jogo todas ocupam o lugar 'peixeira'). arco: abertura do golpe para cada lado, varre: acerta todos no arco, costas: dano fixo por trás (sem ele, por trás dói 50% mais)
+// g: modelo, jeito: movimento do golpe, vg: velocidade dele, p: posição e giro na tela, maos: onde a mão esquerda segura
+const BRANCAS={
+  faca:{n:'Faca',dano:50,rpm:110,melee:2.3,vel:1.14,costas:230,g:'peixeira',jeito:'faca',d:'Leve. Por trás, derruba de uma vez'},
+  espada:{n:'Espadão',dano:72,rpm:62,melee:2.9,arco:1.1,varre:1,vel:1.05,g:'espada',jeito:'corte',vg:2.6,p:[.24,-.3,-.46,.95,.1,-.12],mao:[0,0,.075],d:'Pesado e largo, acerta todo mundo na frente'},
+  facao:{n:'Facão',dano:50,rpm:125,melee:2.4,vel:1.15,g:'facao',jeito:'corte',vg:4.6,p:[.2,-.21,-.42,.6,.12,-.1],d:'Rápido, e o corte fica sangrando'},
+  cajado:{n:'Cajado',dano:56,rpm:90,melee:2.9,vel:1.08,g:'cajado',jeito:'cima',vg:3.4,p:[.27,-.36,-.6,1.05,.05,-.1],mao:[0,0,.2],d:'Bate de longe e queima quem leva'},
+  foice:{n:'Foice',dano:60,rpm:68,melee:3.1,arco:1.25,varre:1,vel:1.05,g:'foice',jeito:'corte',vg:2.8,p:[.28,-.36,-.62,1.1,-.25,-.1],mao:[0,0,.26],d:'Alcance grande, corta em volta e devolve vida'},
+  bastao:{n:'Bastão',dano:50,rpm:138,melee:3,arco:1,vel:1.12,g:'bastao',jeito:'giro',vg:4.4,p:[.2,-.26,-.56,.7,.5,-.2],mao:[0,0,.24],d:'Rápido e comprido, empurra quem leva'},
+  adagas:{n:'Adagas',dano:42,rpm:205,melee:2.3,vel:1.18,costas:230,g:'adagas',jeito:'par',vg:6.5,p:[.2,-.17,-.36,.35,.18,-.15],d:'Duas, as mais rápidas. Por trás, derrubam de uma vez'},
+  martelo:{n:'Martelo',dano:84,rpm:48,melee:2.8,vel:1.02,g:'martelo',jeito:'cima',vg:2.4,p:[.26,-.34,-.54,1.05,.05,-.1],mao:[0,0,.2],d:'O mais lento e o mais forte, atordoa'},
+  serra:{n:'Motosserra',dano:20,rpm:460,melee:2.5,vel:1.04,g:'serra',jeito:'serra',vg:5,p:[.34,-.33,-.5,.34,.78,.06],mao:[-.1,.1,-.24],d:'Segure para serrar sem parar. Prende quem estiver perto'},
+  katana:{n:'Katana',dano:60,rpm:98,melee:2.8,vel:1.1,g:'katana',jeito:'corte',vg:4,p:[.22,-.26,-.46,.85,.1,-.15],mao:[0,0,.07],d:'Equilibrada, com bom alcance'},
+  frigideira:{n:'Frigideira',dano:52,rpm:92,melee:2.4,vel:1.1,g:'frigideira',jeito:'cima',vg:4,p:[.21,-.22,-.42,.7,.08,-.1],d:'Faz tóin e deixa a pessoa tonta'}
+};
+for(const k in BRANCAS)Object.assign(BRANCAS[k],{k,slot:3});
+const BRANCA_DE={brutus:'espada',lyra:'facao',orin:'cajado',nihil:'foice',kenzo:'bastao',vesper:'adagas',mike:'martelo',george:'serra'};
 const ITENS={
   couraca:{n:'Couraça',preco:650,d:'80 de armadura',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'},
   bota:{n:'Bota ligeira',preco:400,d:'Corre 10% mais',i:'M7 4v9l-2 3v3h14v-2c0-3-6-3-7-6V4z'},
@@ -41,10 +58,10 @@ const GRAN={
 // bomba = clássico; os outros têm renascimento. solo = cada um por si
 const MODOS={
   bomba:{n:'Clássico com cristal',d:'Rodadas de plantar e desarmar'},
-  equipe:{n:'Mata-mata em equipe',meta:40,t:360,livre:1,d:'Primeiro time a 40 abates. Todo mundo renasce'},
+  equipe:{n:'Mata-mata em equipe',meta:40,t:360,livre:1,d:'Primeiro time a fechar a meta de abates. Todo mundo renasce'},
   solo:{n:'Todos contra todos',meta:15,t:360,livre:1,solo:1,d:'Primeiro a 15 abates, sem aliados'},
   br:{n:'Battle Royale',solo:1,t:0,d:'20 na ilha, sem arma. Ache equipamento e munição, fuja da zona e seja o último vivo'},
-  corrida:{n:'Corrida armada',t:420,solo:1,d:'Cada abate troca sua arma. Ganha quem abater com a última, a faca'}
+  corrida:{n:'Corrida armada',t:420,solo:1,d:'Cada abate troca sua arma. Ganha quem abater com a última, a arma branca'}
 };
 const ESCADA=['garrucha','trabuco','matraca','bacamarte','carabina','fuzil','enxame','besta','trovao','rojao','peixeira'];
 const IC={giro:'M12 12L20 4M20 4l-1 5M20 4l-5 1M12 12L4 20M4 12a8 8 0 0 1 4-7M20 12a8 8 0 0 1-4 7',gelo:'M12 3v18M4 7.500l16 9M20 7.500l-16 9M9 4l3 3 3-3M9 20l3-3 3 3',meteoro:'M14 10a5 5 0 1 0 0 9 5 5 0 0 0 0-9M9 9L3 3M13 8l-3-5M8 13L3 10',buraco:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 14c2-9 13-12 18-6M21 10c-2 9-13 12-18 6',punho:'M6 11V8a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v7c0 4-3 6-6 6s-6-2-6-6zM10 8v4M14 7v5',adaga:'M20 4L9 15M20 4l-1 5L11 17M20 4l-5 1L7 13M6 14l4 4M8 16l-4 4',gancho:'M12 3v9M12 12a4 4 0 1 0 4 4M16 16l-3-1M16 16l1-3M9 3h6',raio:'M13 3L6 13h5l-1 8 8-11h-6z',missil:'M14 4c4-1 6 0 6 0s1 2 0 6l-7 7-6-6zM7 11l-3 1 2-4 4-1M13 17l-1 3 4-2 1-4M6 18l-2 2',fogo:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3-1-5 1-9z',tiro:'M12 4v4M12 16v4M4 12h4M16 12h4M12 12h.01',pulo:'M12 20V6M6 11l6-6 6 6',rec:'M19 12a7 7 0 1 1-2-5M19 3v5h-5',troca:'M4 8h14l-4-4M20 16H6l4 4',mira:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6',
@@ -170,7 +187,7 @@ function chao(x,z,y,r){r*=.8;let g=-9;for(const a of[-r,r])for(const b of[-r,r])
 // caminho A*
 const passa=i=>H[i]<=.5;
 // na ilha o caminho tem dois níveis: o chão com as escadas e o andar de cima
-function rotaAndar(ax,az,ay,bx,bz,by){
+function rotaAndar(ax,az,ay,bx,bz,by,pref){const pr=x=>pref?pref[x<W*.35?0:x>W*.64?2:1]:1;
   const N=W*L,nv=(k,i)=>k?LJ[i]&1:H[i]<=.5||RP[i],perto=(x,z,y)=>{const c=idx(x,z);if(c<0)return-1;let k=y>2.2&&!RP[c]?1:0;if(nv(k,c))return k*N+c;for(const k2 of[k,1-k]){let m=1e9,q=-1;for(let a=-6;a<7;a++)for(let b=-6;b<7;b++){const X=c%W+a,Z=floor(c/W)+b;if(X<0||Z<0||X>=W||Z>=L)continue;const i=Z*W+X,d=hypot(a,b);if(d<m&&nv(k2,i)){m=d;q=k2*N+i}}if(q>=0)return q}return-1};
   const s=perto(ax,az,ay),g=perto(bx,bz,by);if(s<0||g<0)return[];
   const G=new Float32Array(2*N).fill(1e9),F=new Float32Array(2*N),P=new Int16Array(2*N).fill(-1),ab=[s],fx=new Uint8Array(2*N),gx=g%N%W,gz=floor(g%N/W);
@@ -180,13 +197,13 @@ function rotaAndar(ax,az,ay,bx,bz,by){
     const u=ab[0],ul=ab.pop();if(ab.length){let i=0;for(;;){let a=i*2+1;if(a>=ab.length)break;if(a+1<ab.length&&F[ab[a+1]]<F[ab[a]])a++;if(F[ab[a]]>=F[ul])break;ab[i]=ab[a];i=a}ab[i]=ul}
     if(u===g){achou=true;break}if(fx[u])continue;fx[u]=1;const k=u>=N?1:0,i=u%N,ux=i%W,uz=floor(i/W);
     const vai=(v,c)=>{if(fx[v]||G[u]+c>=G[v])return;G[v]=G[u]+c;F[v]=G[v]+hypot(v%N%W-gx,floor(v%N/W)-gz);P[v]=u;let j=ab.length;while(j){const p=j-1>>1;if(F[ab[p]]<=F[v])break;ab[j]=ab[p];j=p}ab[j]=v};
-    for(let d=1;d<5;d++){const x=ux+DX[d],z=uz+DZ[d];if(x<0||z<0||x>=W||z>=L)continue;const v=z*W+x,h=borda(k,i,d);if(h<-9)continue;const o=d%2?d+1:d-1;for(let q=0;q<2;q++)if(nv(q,v)&&abs(borda(q,v,o)-h)<.5)vai(q*N+v,1)}
-    if(!RP[i])for(const a of[-1,1])for(const b of[-1,1]){const x=ux+a,z=uz+b;if(x<0||z<0||x>=W||z>=L)continue;const v=z*W+x,p=uz*W+x,q=z*W+ux;if(nv(k,v)&&nv(k,p)&&nv(k,q)&&!RP[v]&&!RP[p]&&!RP[q])vai(k*N+v,1.414)}
+    for(let d=1;d<5;d++){const x=ux+DX[d],z=uz+DZ[d];if(x<0||z<0||x>=W||z>=L)continue;const v=z*W+x,h=borda(k,i,d);if(h<-9)continue;const o=d%2?d+1:d-1;for(let q=0;q<2;q++)if(nv(q,v)&&abs(borda(q,v,o)-h)<.5)vai(q*N+v,pr(x))}
+    if(!RP[i])for(const a of[-1,1])for(const b of[-1,1]){const x=ux+a,z=uz+b;if(x<0||z<0||x>=W||z>=L)continue;const v=z*W+x,p=uz*W+x,q=z*W+ux;if(nv(k,v)&&nv(k,p)&&nv(k,q)&&!RP[v]&&!RP[p]&&!RP[q])vai(k*N+v,1.414*pr(x))}
   }
   if(!achou)return[];const o=[];for(let u=g;u!==s&&u>=0;u=P[u]){const i=u%N;o.push({x:(i%W+.5)*C,z:(floor(i/W)+.5)*C,l:u>=N||RP[i]?1:0})}return o.reverse();
 }
 function rota(ax,az,bx,bz,pref,ay=0,by=0){
-  if(LJ)return rotaAndar(ax,az,ay,bx,bz,by);
+  if(LJ)return rotaAndar(ax,az,ay,bx,bz,by,W<90?pref:null);
   let s=idx(ax,az),g=idx(bx,bz);if(s<0||g<0)return[];
   if(!passa(g)){let m=1e9,q=g;for(let i=0;i<W*L;i++)if(passa(i)){const d=hypot(i%W-g%W,floor(i/W)-floor(g/W));if(d<m){m=d;q=i}}g=q}
   const G=new Float32Array(W*L).fill(1e9),F=new Float32Array(W*L),P=new Int16Array(W*L).fill(-1),ab=[s],fx=new Uint8Array(W*L); // ab é um heap pelo menor F
@@ -197,7 +214,7 @@ function rota(ax,az,bx,bz,pref,ay=0,by=0){
     const ux=u%W,uz=floor(u/W);
     for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const x=ux+a,z=uz+b;if(x<0||z<0||x>=W||z>=L)continue;const v=z*W+x;if(fx[v]||!passa(v))continue;
       if(a&&b&&(!passa(uz*W+x)||!passa(z*W+ux)))continue;
-      const reg=x<13?0:x>23?2:1,c=G[u]+(a&&b?1.414:1)*(pref?pref[reg]:1);
+      const reg=x<13?0:x>W-14?2:1,c=G[u]+(a&&b?1.414:1)*(pref?pref[reg]:1);
       if(c<G[v]){G[v]=c;F[v]=c+hypot(x-gx,z-gz);P[v]=u;let i=ab.length;while(i){const p=i-1>>1;if(F[ab[p]]<=F[v])break;ab[i]=ab[p];i=p}ab[i]=v}}
   }
   if(P[g]<0&&g!==s)return[];
