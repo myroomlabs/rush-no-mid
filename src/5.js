@@ -137,11 +137,13 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&S.fase==='vivo')pau
 const TEC={},IN={mx:0,mz:0,fogo:false,acao:false,joy:null,olha:new Map()};
 const vira=(dx,dy,k)=>{if(!EU||!EU.vivo||S.pausado)return;const s=CFG.sens*k*(EU.mira?miraDe(EU)===3?.65:.28:1);EU.yaw-=dx*s;EU.pitch=clamp(EU.pitch-dy*s,-1.45,1.45)};
 $('bf').innerHTML=svg('tiro');$('bj').innerHTML=svg('pulo');$('br').innerHTML=svg('rec');$('bw').innerHTML=svg('troca');$('bz').innerHTML=svg('mira');
+// cada aperto vale um tiro, mesmo rápido demais para um quadro ou um pouco antes de a arma estar pronta
+const aperta=()=>{IN.fogo=true;IN.seg=0;IN.clique=S.agora+.25};
 const mira=()=>{if(miraDe(EU)&&!EU.queda&&!(EU.rec>0)){EU.mira=!EU.mira;SOM.clique()}};
 const proxArma=d=>{d=d===-1?-1:1;const l=[EU.prim,EU.sec,'peixeira'].filter(Boolean);troca(EU,l[(l.indexOf(EU.arma)+d+l.length)%l.length])};
 if(TOQUE){
   cv.addEventListener('pointerdown',e=>{if(S.fase!=='vivo')return;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(e.clientX<VW*.45&&!IN.joy)IN.joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:e.clientX,b:e.clientY};else IN.olha.set(e.pointerId,[e.clientX,e.clientY])});
-  $('bf').addEventListener('pointerdown',e=>{IN.fogo=true;try{$('bf').setPointerCapture(e.pointerId)}catch(_){}IN.olha.set(e.pointerId,[e.clientX,e.clientY]);e.preventDefault()});
+  $('bf').addEventListener('pointerdown',e=>{aperta();try{$('bf').setPointerCapture(e.pointerId)}catch(_){}IN.olha.set(e.pointerId,[e.clientX,e.clientY]);e.preventDefault()});
   for(const el of[cv,$('bf')]){
     el.addEventListener('pointermove',e=>{const j=IN.joy;if(j&&j.id===e.pointerId){let x=e.clientX-j.x,y=e.clientY-j.y,d=hypot(x,y),m=52;if(d>m){j.x+=x*(1-m/d);j.y+=y*(1-m/d);x*=m/d;y*=m/d}j.a=j.x+x;j.b=j.y+y;IN.mx=abs(x)>8||abs(y)>8?x/m:0;IN.mz=abs(x)>8||abs(y)>8?y/m:0;return}
       const o=IN.olha.get(e.pointerId);if(o){vira(e.clientX-o[0],e.clientY-o[1],.0062);o[0]=e.clientX;o[1]=e.clientY}});
@@ -149,8 +151,9 @@ if(TOQUE){
   const bt=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(S.fase==='vivo'&&EU.vivo)f()});
   bt('bj',()=>pula(EU));bt('br',()=>recarrega(EU));bt('bw',proxArma);bt('bz',mira);bt('sq',()=>usa(EU,'q'));bt('se',()=>usa(EU,'e'));bt('sx',()=>usa(EU,'x'));
 }else{
-  cv.addEventListener('mousedown',e=>{if(S.fase!=='vivo')return;if(e.button===2)return mira();if(!document.pointerLockElement&&!IN.semTrava)travaMouse();else IN.fogo=true});
-  addEventListener('mouseup',()=>IN.fogo=false);
+  cv.addEventListener('mousedown',e=>{if(S.fase!=='vivo')return;if(e.button===2){IN.miraT=EU.mira?-9:S.agora;return mira()}if(e.button)return;if(!document.pointerLockElement&&!IN.semTrava)travaMouse();else aperta()});
+  // botão direito: um toque liga ou desliga a mira, segurar mira só enquanto estiver apertado
+  addEventListener('mouseup',e=>{if(!e.button)IN.fogo=false;else if(e.button===2&&EU&&EU.mira&&IN.miraT>0&&S.agora-IN.miraT>.25)mira()});
   addEventListener('mousemove',e=>{IN.cx=e.clientX;if(S.fase==='vivo'&&(document.pointerLockElement||IN.semTrava))vira(clamp(e.movementX,-150,150),clamp(e.movementY,-150,150),.0024)});
   addEventListener('wheel',e=>{const a=performance.now();if(S.fase!=='vivo'||!EU.vivo||S.pausado||!e.deltaY||a-(IN.roda||0)<130)return;IN.roda=a;proxArma(e.deltaY<0?-1:1)});
   for(const [id,k]of[['sq','q'],['se','e'],['sx','x']])$(id).onclick=()=>usa(EU,k);
@@ -186,7 +189,10 @@ function jogador(dt){
     if(b){const D=dist(c,b),ay=ang(atan2(c.x-b.x,c.z-b.z)-c.yaw),ap=atan2(b.y+alt(b)*.74-o.y,D)-c.pitch-c.rk*.5,f=min(1,dt*(IN.olha.size?4:6.5));c.yaw+=ay*f;c.pitch+=clamp(ap,-.25,.25)*f}
     if(CFG.auto&&em&&!(c.kitT>0)&&(!w.melee||dist(c,em)<w.melee)&&(w.mira!==1||c.mira)&&!(w.queda&&dist(c,em)>18)&&!(c.invis>0)){em.seg=(em.seg||0)+dt;if(em.seg>.07)tiro(c)}else for(const e of alvos())e.seg=0;
     if(CFG.auto&&!em)for(const m of Tr)if(m.time&&dist(m,c)<24&&cil(o,d,m.x,m.z,.45,m.y,m.y+1.2,mx))tiro(c)}
-  if(c.caido)return;if(IN.fogo&&!(w.semi&&!TOQUE&&IN.seg)){if(tiro(c))IN.seg=1}if(!IN.fogo)IN.seg=0;
+  if(c.caido)return;// clicar dá um tiro por clique. Segurar passa para o automático, e as semiautomáticas repetem mais devagar
+  if(IN.fogo)IN.seg=(IN.seg||0)+dt;
+  if(IN.clique>S.agora){if(tiro(c))IN.clique=0}
+  else if(IN.fogo&&(TOQUE||IN.seg>.16)&&!(w.semi&&!TOQUE&&S.agora-c.tiroT<84/w.rpm))tiro(c);
   if((HUD.vt=(HUD.vt||0)-dt)<=0){HUD.vt=.2;for(const e of Cs)if(e.time&&ve(c,e,.8))e.vistoT=S.agora;for(const a of Cs)if(a.b&&!a.time&&a.b.alvo)a.b.alvo.vistoT=S.agora}
 }
 
@@ -221,7 +227,7 @@ function visorUp(dt){const c=EU;visorArma(c.arma);const w=ARMAS[c.arma],fr=c.fir
   const alvoM=c.mira&&miraDe(c)===3?1:0;c.ads=(c.ads||0)+(alvoM-(c.ads||0))*min(1,dt*14);
   VM.scale.setScalar(c.arma==='rojao'?.7:w.melee?1.1:.85);VM.rotation.set(k*f*.05+(c.rk||0)*.35+r*.3-sw*.6-g*.35,.03+g*.55,r*-.42+g*.35);
   // com o red dot a arma vem para o centro e a janela da mira fica na linha do olho
-  if(c.ads>.01){const e=c.ads,s=VM.scale.x;VM.position.lerp(vp.set(0,-(trilho(c.arma)[0]+.038)*s+cos(s*9)*0,-.26+k*f*.02),e);VM.rotation.x*=1-e*.8;VM.rotation.y*=1-e;VM.rotation.z*=1-e}
+  if(c.ads>.01){const e=c.ads,s=VM.scale.x;VM.position.lerp(vp.set(0,-(trilho(c.arma)[0]+.038)*s,-.17+k*f*.02),e);VM.rotation.x*=1-e*.8;VM.rotation.y*=1-e;VM.rotation.z*=1-e}
   // recarga: a mão esquerda desce, troca o pente e volta
   if(vmE){const q=vmE.userData.q,d=r?sin(min(1,t*1.15)*PI):0;vmE.position.set(q[0]-d*.05,q[1]-d*.2,lerp(q[2],-.1,d))}
   bocaFogo.visible=c.fogo>0&&!c.ace.sil;if(bocaFogo.visible){bocaFogo.scale.setScalar(.2+R()*.14);bocaFogo.material.rotation=R()*6}}
@@ -231,8 +237,8 @@ let quadroN=0;
 function pinta(dt){quadroN++;
   const v=HUD.obs;for(const c of Cs)c.firme=lerp(c.firme||0,S.agora-(c.tiroT==null?-9:c.tiroT)<.7||c.mira?1:0,min(1,dt*12));
   for(const c of Cs){
-    const g=c.g,dent=c===EU&&c.vivo||c===v&&0;const inv=c.invis>0,tm=S.agora-(c.morreu==null?-9:c.morreu),morto=!c.vivo&&tm>=0&&tm<2.7&&!(c===EU&&!HUD.obs);let vis=c.vivo?(c!==EU||c.queda)&&!(c.merg>0):morto;if(vis&&hypot(c.x-cam.position.x,c.z-cam.position.z)>150)vis=false;if(vis&&inv&&c.time&&dist(c,EU)>3.5)vis=false;
-    g.o.visible=vis;c.sombra.visible=vis&&!inv&&!morto;const dm=hypot(c.x-cam.position.x,c.z-cam.position.z);
+    const g=c.g,dent=c===EU&&c.vivo||c===v&&0;const inv=c.invis>0,tm=S.agora-(c.morreu==null?-9:c.morreu),morto=!c.vivo&&tm>=0&&tm<2.7&&!(c===EU&&!HUD.obs);let vis=c.vivo?(c!==EU||c.queda>0)&&!(c.merg>0):morto;if(vis&&hypot(c.x-cam.position.x,c.z-cam.position.z)>150)vis=false;if(vis&&inv&&c.time&&dist(c,EU)>3.5)vis=false;
+    g.o.visible=!!vis;c.sombra.visible=!!vis&&!inv&&!morto;const dm=hypot(c.x-cam.position.x,c.z-cam.position.z);
     const cq=c.queda&&!c.balao&&!morto,bv=vis&&!morto&&!c.balao&&c!==EU&&!inv&&(!c.time||S.agora-(c.vistoT||-9)<.4||c.visto>0)&&!(c===v&&dm<3);c.bar.visible=c.barF.visible=bv;if(!vis)continue;
     const s=hypot(c.vx,c.vz),mt=c.dor>0?'dor':inv?'some':'n',sp=c.sapo>0&&!morto;g.o.position.set(c.x,c.y+(c.bolha>0?.35+sin(S.agora*4)*.08:0)-(morto?max(0,tm-1.9)*1.4:0),c.z);g.o.rotation.y=c.yaw;
     let lado=0;if(s>.6){const a=ang(atan2(-c.vx,-c.vz)-c.yaw);if(abs(a)>1.85)c.tras=1;else if(abs(a)<1.3)c.tras=0;lado=clamp(c.tras?ang(a+PI):a,-1.15,1.15)}c.lado=(c.lado||0)+(lado-(c.lado||0))*min(1,dt*10);c.fase=(c.fase||0)+s*dt/3.1*(c.tras?-1:1); // as pernas seguem o passo e o tronco segue a mira
