@@ -17,6 +17,12 @@ Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos pa
 As armas são de artistas do OpenGameArt. Reduzimos os modelos e as texturas para rodar no celular, mudamos a cor da sniper e pusemos a luneta da M4.
 
 - Faca: [M9 Knife (PBR)](https://opengameart.org/content/m9-knife-pbr), de khairul169 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Espadão, cajado e adagas: [LowPoly RPG Characters](https://opengameart.org/content/lowpoly-rpg-characters), de Quaternius ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Foice: [LowPoly Medieval Weapons](https://opengameart.org/content/lowpoly-medieval-weapons), de Quaternius ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Facão, katana e frigideira: [CC0 Flat Shaded Melee Weapons](https://opengameart.org/content/cc0-flat-shaded-melee-weapons), de Pichuliru ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Martelo: [Power Hammer](https://opengameart.org/content/power-hammer), de Jerd ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Motosserra: [Chainsaw](https://opengameart.org/content/chainsaw-1), de loafbrr_1 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
+- Bastão: feito para este jogo
 - Pistola: [Pistol](https://opengameart.org/content/pistol-5), de loafbrr_1 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
 - Magnum: [Desert Eagle](https://opengameart.org/content/desert-eagle-0), de SirDraco65 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/))
 - Metralha: [Submachine gun (Scorpion inspired)](https://opengameart.org/content/submachine-gun-scorpion-inspired), de Kutejnikov ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))

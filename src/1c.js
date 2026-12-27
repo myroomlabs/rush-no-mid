@@ -12,8 +12,34 @@ const TEMAS={
 function mapaDe(tema,des,x){const W=37,L=40,T=new Array(W*L).fill('#'),f=(x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)for(let a=x0;a<=x1;a++)T[y*W+a]=c};
   f(12,1,24,5,',');f(10,33,26,38,',');f(4,3,12,5,'.');f(24,3,32,5,'.');f(16,5,20,34,'.');des(f);f(8,5,8,5,'t');f(28,5,28,5,'t');
   const H=new Float32Array(W*L);for(let i=0;i<W*L;i++)H[i]=HT[T[i]]||0;return{W,L,T,H,tema,...x}}
+// selva grande: 57x66 células, 3 vezes a área das outras. A metade de cima é desenhada e a de baixo é o espelho dela, para nenhum lado levar vantagem
+function mapaGrande(){const W=57,L=66,N=W*L,T=new Array(N).fill('#'),LJ=new Uint8Array(N),RP=new Uint8Array(N),RB=new Float32Array(N),casas_=[],dentroCasa=new Uint8Array(N),NINHO=[],i_=(x,z)=>z*W+x;
+  const f=(x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)T[i_(x,y)]=T[i_(x,L-1-y)]=c};
+  // base, meio reto de ponta a ponta, duas rotas longas nas beiradas e o rio que cruza tudo
+  f(20,1,36,7,',');f(25,8,31,32,'.');f(4,9,24,11,'.');f(32,9,52,11,'.');f(2,2,9,8,',');f(47,2,54,8,',');f(3,9,7,32,'.');f(49,9,53,32,'.');
+  // ruína da esquerda (A) e terraço da direita (B)
+  f(10,13,18,20,',');f(13,12,15,12,'.');f(8,16,9,18,'.');f(12,21,14,21,'.');f(19,15,24,16,'.');
+  f(38,13,47,20,',');f(41,12,43,12,'.');f(48,15,48,17,'.');f(40,21,42,21,'.');f(32,18,37,19,'.');
+  // trilhas fechadas da selva, para quem quer rushar sem cruzar a mira do sniper
+  f(8,22,24,23,'.');f(9,24,11,30,'.');f(15,24,24,30,',');f(32,22,48,23,'.');f(45,24,47,30,'.');f(32,24,41,30,',');
+  f(2,31,54,32,'~');
+  // coberturas: meio (a coluna 28 fica livre para as tropinhas)
+  f(26,12,26,12,'t');f(30,21,30,21,'t');f(30,14,31,14,'o');f(25,17,26,17,'o');f(31,17,31,17,'P');f(25,21,25,21,'P');f(26,25,27,25,'o');f(31,26,31,26,'P');f(30,29,30,29,'o');f(25,29,25,29,'o');f(23,6,23,6,'P');f(33,6,33,6,'P');
+  f(3,15,3,15,'o');f(7,19,7,20,'m');f(4,23,4,23,'o');f(6,27,6,27,'o');f(3,29,3,29,'P');f(3,19,3,21,'b');f(7,25,7,28,'b');
+  f(53,14,53,14,'o');f(50,17,50,17,'o');f(49,20,49,21,'m');f(52,24,52,24,'o');f(53,28,53,28,'P');f(53,18,53,20,'b');f(49,26,49,28,'b');
+  f(10,13,10,15,'m');f(16,20,18,20,'m');f(18,13,18,13,'m');f(12,13,12,13,'P');f(16,17,16,17,'o');f(10,19,11,19,'o');f(15,14,15,14,'o');
+  f(41,15,44,18,'d');f(38,13,38,15,'m');f(39,16,39,16,'P');f(46,19,46,19,'P');f(40,20,40,20,'o');f(46,14,46,14,'o');f(45,17,45,17,'o');
+  f(19,9,19,9,'o');f(12,11,12,11,'P');f(37,11,37,11,'o');f(45,9,45,9,'P');f(12,23,12,23,'o');f(16,22,18,22,'b');f(9,26,9,28,'b');f(11,29,11,29,'o');f(44,23,44,23,'P');f(38,22,40,22,'b');f(47,25,47,27,'b');f(45,29,45,29,'o');f(21,16,22,16,'b');f(34,18,35,18,'b');
+  f(10,32,10,32,'o');f(22,32,22,32,'P');f(35,32,35,32,'o');f(44,32,44,32,'P');f(16,32,16,32,'o');f(50,32,50,32,'o');f(5,32,5,32,'P');
+  // casas de dois andares: quatro na ponta das rotas longas e quatro de olho no rio e no meio
+  for(const [k,x0,z0,olha] of[[0,3,2,[10,66]],[1,17,24,[57,64]]])for(const vx of[false,true])for(const vz of[false,true]){const s=rng(70+k*9+(vx?1:0)),M={W,T,LJ,RP,RB,dentro:(x,z)=>x>0&&z>0&&x<W-1&&z<L-1,r:s,casas_,dentroCasa},w=5,h=6,p=fazCasa(M,vx?W-x0-w:x0,vz?L-z0-h:z0,w,h,2,vx,vz,.9),[a,b]=p(w-2,h-2),[ox,oz]=olha;
+    NINHO.push({x:(a+.5)*C,z:(b+.5)*C,y:3,olha:[vx?W*C-ox:ox,k?66:vz?20:112]})}
+  const H=new Float32Array(N);for(let i=0;i<N;i++)H[i]=HT[T[i]]||0;
+  return{W,L,T,H,LJ,RP,RB,ninho:NINHO,grande:1,tema:'selva',base:{x:57,n:6,s:126},
+    bombs:[{n:'A',x0:22,x1:30,z0:30,z1:38,x:26,z:34},{n:'B',x0:82,x1:90,z0:30,z1:38,x:86,z:34}],entra:[[[17,34],[26,44],[42,32]],[[97,32],[82,44],[70,37]]],reune:[[{x:11,z:72},{x:21,z:58}],[{x:103,z:72},{x:93,z:56}]],meio:[{x:57,z:52},{x:57,z:66},{x:57,z:80}]}}
 const MAPAS={
   selva:{n:'Selva do Mid',w:'classico'},
+  grande:{n:'Selva Grande',w:'grande',faz:mapaGrande},
   deserto:{n:'Vila do Deserto',w:'deserto',faz:()=>mapaDe('deserto',f=>{
     // bomb A: praça murada à esquerda. bomb B: terraço à direita
     f(3,10,13,18,',');f(4,5,6,10,'.');f(13,12,16,14,'.');f(2,18,5,34,'.');f(2,31,11,34,'.');f(9,18,11,28,'.');f(9,26,16,28,'.');f(5,22,9,23,'.');

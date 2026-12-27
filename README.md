@@ -6,7 +6,7 @@ Jogo de tiro no navegador, com campeões e habilidades, feito em three.js. Roda 
 
 **Modos:** clássico com cristal, mata-mata em equipe, todos contra todos, corrida armada e Battle Royale, sozinho, em dupla ou em esquadrão.
 
-**Mapas:** Selva do Mid, Vila do Deserto, Pico Gelado e a ilha do Battle Royale.
+**Mapas:** Selva do Mid, Selva Grande (a maior, para times de até 10), Vila do Deserto, Pico Gelado e a ilha do Battle Royale.
 
 ## Screenshots
 
@@ -32,8 +32,8 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 | `0.html` | telas e estilo |
 | `1.js` | armas, itens, modos, campeões e mapa clássico |
 | `1b.js` | ilha do Battle Royale, com as casas de andar |
-| `1c.js` | temas e mapas do deserto e da neve |
-| `1a.js`, `1m.js`, `1v.js`, `1s.js` | armas, personagens, vozes, tiros e músicas convertidos (gerados, não editar) |
+| `1c.js` | temas e mapas do deserto, da neve e da Selva Grande |
+| `1a.js`, `1e.js`, `1m.js`, `1v.js`, `1s.js` | armas, armas brancas, personagens, vozes, tiros e músicas convertidos (gerados, não editar) |
 | `2.js`, `2b.js`, `2c.js` | cenário, bonecos, skins, animação e fotos |
 | `3.js` | som, vozes, combate, habilidades e movimento |
 | `4.js` | regras das rodadas e bots |
@@ -53,6 +53,7 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 ## Versões
 
+- **3.1.0:** cada campeão tem a sua arma branca, com efeito próprio, e o Meu herói escolhe a dele. Mapa Selva Grande, com casas para sniper, torres e tropinhas no mata-mata em equipe. No menu dá para escolher quantos bots jogam (de 1 x 1 a 10 x 10) e o lado, CT ou T.
 - **3.0.0:** o Battle Royale sai do beta, com armas comuns, raras e lendárias, mochila de kits, dragão e entrada de balão. Acessórios de arma na loja, M4 automática e com red dot, e no PC segurar o botão esquerdo levanta o red dot e atira no automático. Corrige o personagem que ficava parado no lugar do pouso.
 - **2.0.1-beta:** Battle Royale contra bots, gráfico leve, médio e alto, treino guiado, missões, nível por campeão, mapas novos, sons gravados e música.
 - **1.2:** guardada em `versoes/rush-no-mid-1.2.html`.

@@ -63,6 +63,11 @@ const SOM={
 // as armas usam a gravação e só caem no som sintetizado enquanto ela não abriu
 for(const k in TIROS.t)if(SOM[k]&&k!=='boom'){const f=SOM[k];SOM[k]=p=>{if(!grava(p,k,p?1.7:1.05))return f(p);if(k==='bacamarte')grava(p,'pump',.5,1,.42);else if(k==='trovao')grava(p,'pump',.5,.8,.6)}}
 {const b=SOM.boom,r=SOM.rec,g=SOM.rojao;SOM.boom=p=>{grava(p,'boom',2.1)||b(p)};SOM.rojao=p=>{g(p);grava(p,'boominho',.7,1.5)};
+// o ar que a arma branca corta e a pancada
+SOM.branca=(p,k)=>{if(k==='serra'){ruido(p,.16,.14,1500,5,'bandpass',900);nota(p,.2,.14,92+R()*14,120,'sawtooth');return nota(p,.09,.13,184+R()*20,236,'square')}
+  if(k==='espada'||k==='foice'||k==='martelo')return ruido(p,.45,.3,1100,1.6,'bandpass',300);if(k==='cajado'||k==='bastao')return ruido(p,.36,.19,1500,2,'bandpass',480);SOM.peixeira(p)};
+SOM.bateu=(p,k)=>{if(k==='serra')return ruido(p,.25,.1,3400,3,'bandpass',2200);if(k==='frigideira'){nota(p,.5,.7,620,600,'sine');return nota(p,.3,.5,1540,1500,'sine')}
+  if(k==='martelo'){ruido(p,.8,.22,700,1,'lowpass',120);return nota(p,.6,.2,120,40,'triangle')}if(k==='cajado'||k==='bastao')return ruido(p,.6,.09,900,2,'bandpass',500);ruido(p,.4,.1,3200,2,'bandpass',1500)};
 SOM.rec=(p,k)=>{const w=ARMAS[k],T=w?w.rec:1.4;if(!TB||!w)return r(p);if(k==='bacamarte'){for(let i=0;i<3;i++)grava(p,'cart',.8,1.5,.1+i*(T-.8)/3);grava(p,'pump',.7,1,T-.45)}else if(k==='besta')grava(p,'pump',.55,.75,T-.5);else{grava(p,w.slot===2?'recP':'recR',1.7,1,.05);if(T>2.6)grava(p,'recR',1.5,.85,T-1.5)}}}
 function fala(t){if(!CFG.som||HEADLESS)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.pitch=.55;u.rate=1.05;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let HEADLESS=false;
@@ -93,6 +98,7 @@ if(!NIVEIS[CFG.nivel])CFG.nivel='auto';
 const forca=time=>CFG.nivel==='auto'?lvl()/8:time?NIVEIS[CFG.nivel].k:NIVEIS.medio.k;
 const DIF=(time=1)=>{const k=forca(time);return{rea:lerp(.75,.2,k),err:max(.008,lerp(.075,.014,k)),giro:lerp(3.4,10,k),dano:lerp(.5,1,k),cab:lerp(.04,.4,k)}};
 const olhoY=c=>c.y+alt(c);
+const brancaK=k=>BRANCAS[k==='meu'?CFG.meu.branca:BRANCA_DE[k]]||BRANCAS.faca,brancaDe=c=>brancaK(c.k),armaDe=c=>c.arma==='peixeira'?brancaDe(c):ARMAS[c.arma];
 const inerte=c=>c.caido>0||c.queda>0||c.stun>0||c.sapo>0||c.merg>0||c.encanto>0||c.carga>0; // não atira nem usa habilidade
 const frente=c=>{const p=c.pitch+(c.rk||0);return V(-sin(c.yaw)*cos(p),sin(p),-cos(c.yaw)*cos(p))};
 const rivais=c=>Cs.filter(e=>e.time!==c.time&&e.vivo),alvos=()=>S.chefe&&S.chefe.vivo?[...Cs,S.chefe]:Cs; // rivais são só jogadores, inimigos e alvos contam o dragão da ilha
@@ -128,7 +134,7 @@ const MULTI=['','','Dobradinha','Triplete','Quadra','PENTA'];
 function mata(t,src,o){
   t.vivo=false;t.caido=0;t.hp=0;t.m++;voz(t,'morte');if(S.modo==='br')morreBR(t,src);if(src&&src!==t&&src.vivo&&R()<(src===EU?.6:.4))setTimeout(()=>{if(src.vivo)voz(src,'abate',.9)},450);t.morreu=S.agora;po(t.x,t.y+1,t.z,14,t.time?0xff6a4a:0x5ec0ff,4,.17,.9,4);anel(t.x,t.y+.1,t.z,t.time?0xff6a4a:0x5ec0ff,2);
   if(S.modo!=='br')t.volta=3.5;if(S.modo==='bomba'){t.prim=null;t.itens={};t.ace={};t.gran={};t.sec='garrucha'}
-  if(S.modo==='corrida'&&src&&src!==t){if(o.w==='peixeira'&&t.degrau>0){t.degrau--;t.prim=null}src.degrau++;if(src.degrau<ESCADA.length)daArma(src);if(src===EU&&src.degrau<ESCADA.length)aviso(ARMAS[ESCADA[src.degrau]].n,`Arma ${src.degrau+1} de ${ESCADA.length}`,1.4)}
+  if(S.modo==='corrida'&&src&&src!==t){if(o.w==='peixeira'&&t.degrau>0){t.degrau--;t.prim=null}src.degrau++;if(src.degrau<ESCADA.length)daArma(src);if(src===EU&&src.degrau<ESCADA.length)aviso(ESCADA[src.degrau]==='peixeira'?brancaDe(src).n:ARMAS[ESCADA[src.degrau]].n,`Arma ${src.degrau+1} de ${ESCADA.length}`,1.4)}
   if(src&&src!==t){src.a++;src.ouro+=300;src.ult=min(100,src.ult+30);src.seq=(S.agora-(src.ua||-99)<9?src.seq:0)+1;src.ua=S.agora;src.rk_=(src.rk_||0)+1;
     for(const i in t.quem)if(Cs[i]&&+i!==src.id&&S.agora-t.quem[i]<8&&Cs[i].time===src.time){Cs[i].as++;Cs[i].ouro+=150;Cs[i].ult=min(100,Cs[i].ult+12)}
     if(S.modo==='treino');else if(!S.sangue){S.sangue=1;aviso('Primeiro sangue',src.nick,2);fala('Primeiro sangue')}
@@ -137,12 +143,29 @@ function mata(t,src,o){
     if(S.modo==='treino');else if(R()<.16&&t.bot)chat(t,pick(FALAS.morre));else if(R()<.13&&src.bot)chat(src,pick(FALAS.mata))}
   feed(src,t,o);if(t===EU)HUD.obs=null;
 }
+// golpe de arma branca
+const EFEITO={
+  facao(c,e){e.sangT=2.6;e.sangC=c;e.sangF=0},cajado(c,e){e.sangT=2.1;e.sangC=c;e.sangF=1;po(e.x,e.y+1.1,e.z,10,0xff8a1f,3,.16,.4,-1)},
+  foice(c,e,q){c.hp=min(c.mx,c.hp+q*.3);po(c.x,c.y+1,c.z,5,0x7dffb0,1.6,.1,.5,-1)},
+  bastao(c,e){empurra(e,c,8,.18)},
+  martelo(c,e){e.stun=max(e.stun,.4);anel(e.x,e.y+.1,e.z,0xffb43a,1.8);if(c===EU)HUD.treme=max(HUD.treme,.5)},
+  serra(c,e){e.lento=max(e.lento,.35);po(e.x,e.y+1.1,e.z,2,0xffc040,3,.07,.25,1)},
+  frigideira(c,e){e.stun=max(e.stun,.3)}};
+function golpeia(c,w){
+  c.gesto=min(.4,54/w.rpm);c.lado2=!c.lado2;SOM.branca(c===EU?0:c,w.k);const y=olhoY(c)-.35,l=[];
+  for(const e of inimigos(c)){const d=dist(c,e),dx=e.x-c.x,dz=e.z-c.z;if(d>=w.melee||abs(e.y-c.y)>2.2||abs(ang(atan2(-dx,-dz)-c.yaw))>=(w.arco||.8))continue;
+    if(d>1&&!e.monstro&&ray(c.x,y,c.z,dx/d,0,dz/d,d)<d-.3)continue;l.push([d,e])} // parede no meio segura o golpe
+  l.sort((a,b)=>a[0]-b[0]);if(!w.varre)l.length=min(l.length,1);
+  for(const [,e] of l){const co=!e.monstro&&abs(ang(e.yaw-c.yaw))<1,q=co?w.costas||w.dano*1.5:w.dano;dano(e,q,c,{cab:co,w:'peixeira'});if(!e.monstro&&EFEITO[w.k]&&(e.vivo||w.k==='foice'))EFEITO[w.k](c,e,q)}
+  if(l.length)SOM.bateu(c===EU?0:c,w.k);
+  else{for(const t of Tr)if(t.time!==c.time&&dist(t,c)<w.melee)danoTropa(t,w.dano*1.2,c);for(const t of TORRES)if(t.hp>0&&t.time!==c.time&&dist(t,c)<w.melee+.7)danoTorre(t,w.dano*.8,c)}
+  return true;
+}
 function tiro(c){
-  const w=ARMAS[c.arma],rd_=raro(c,c.arma).dano;if(c.tc>0||inerte(c)||c.rec>0)return false;c.kitT=0;
+  const w=armaDe(c),rd_=raro(c,c.arma).dano;if(c.tc>0||inerte(c)||c.rec>0)return false;c.kitT=0;
   if(w.pente&&!c.mun[c.arma]){recarrega(c);return false}
   c.tc=60/w.rpm/(c.sobre>0?1.6:1);c.tiroT=S.agora;c.invis=c.prot=0;if(w.melee)c.golpe=1;else c.recuo=1;
-  if(w.melee){c.gesto=.4;SOM.peixeira(c);let m=null,md=w.melee;for(const e of inimigos(c)){const d=dist(c,e);if(d<md&&abs(ang(atan2(c.x-e.x,c.z-e.z)-c.yaw))<.8){m=e;md=d}}
-    if(m){const co=abs(ang(m.yaw-c.yaw))<1;dano(m,co&&!m.monstro?230:w.dano,c,{cab:co,w:'peixeira'})}else{for(const t of Tr)if(t.time!==c.time&&dist(t,c)<2.3)danoTropa(t,60,c);for(const t of TORRES)if(t.hp>0&&t.time!==c.time&&dist(t,c)<3)danoTorre(t,40,c)}return true}
+  if(w.melee)return golpeia(c,w);
   c.mun[c.arma]--;const y0=olhoY(c),o=V(c.x,y0,c.z),mv=hypot(c.vx,c.vz)/5.5,zoom=(c.mira||c.bot)&&w.mira===1,ponto=c.mira&&miraDe(c)>1,tra=c.ace.tracante,cor=tra?c.time?0xff4fd0:0x5dff5a:c.time?0xffa070:0xffeaa0;
   const esp=((zoom?.0006:w.esp)+mv*w.mov*(zoom?.5:1)+c.bl*(zoom?0:1))*(ponto?.45:c.ace.laser&&!zoom?.65:1)+(c.ar?.05:0);
   const bl_=ponto&&c===EU?0:.2,bf_=bl_?.7:1.8,boca=V(c.x+cos(c.yaw)*bl_-sin(c.yaw)*bf_,y0+(bl_?-.18:Math.tan(c.pitch)*bf_-.13),c.z-sin(c.yaw)*bl_-cos(c.yaw)*bf_); // mirando, o rastro sai do meio
@@ -172,14 +195,14 @@ const RESV={garrucha:36,trabuco:21,matraca:90,bacamarte:18,besta:8,fuzil:60,cara
 const RARO=[{n:'',dano:1,pente:1,cor:0xdfe6e2},{n:'rara',dano:1.12,pente:1.25,cor:0x4db4ff},{n:'lendária',dano:1.25,pente:1.5,cor:0xffcb2e}];
 const raro=(c,a)=>RARO[c.rar[a]||0],penteDe=(c,a)=>{const p=ARMAS[a].pente||0,q=Math.round(p*raro(c,a).pente);return p&&c.ace.pente?max(q+1,Math.round(q*1.3)):q};
 // 1 luneta de sniper, 2 luneta curta, 3 red dot
-const miraDe=c=>{const w=ARMAS[c.arma];return w.mira!==1&&c.ace.reddot&&w.pente&&!w.proj?3:w.mira||0};
+const miraDe=c=>{const w=armaDe(c);return w.mira!==1&&c.ace.reddot&&w.pente&&!w.proj?3:w.mira||0};
 const nomeArma=(a,r)=>ARMAS[a].n+(r?' '+(a==='rojao'?RARO[r].n.slice(0,-1)+'o':RARO[r].n):'');
 const seca=(c,a)=>S.modo==='br'&&!c.mun[a]&&!(c.res[a]>0);
-function semBala(c){const o=[c.prim,c.sec].find(a=>a&&a!==c.arma&&!seca(c,a))||'peixeira';if(c===EU&&S.agora-(c.avB||-9)>2){c.avB=S.agora;SOM.seco();aviso('',ARMAS[c.arma].n+' sem munição',1.6)}troca(c,o)}
-function recarrega(c){const w=ARMAS[c.arma];if(!w.pente||c.rec>0||c.mun[c.arma]>=penteDe(c,c.arma))return;if(S.modo==='br'&&!(c.res[c.arma]>0)){if(!c.mun[c.arma])semBala(c);else if(c===EU)SOM.seco();return}c.rec=w.rec;c.mira=false;SOM.rec(c===EU?0:c,c.arma)}
+function semBala(c){const o=[c.prim,c.sec].find(a=>a&&a!==c.arma&&!seca(c,a))||'peixeira';if(c===EU&&S.agora-(c.avB||-9)>2){c.avB=S.agora;SOM.seco();aviso('',armaDe(c).n+' sem munição',1.6)}troca(c,o)}
+function recarrega(c){const w=armaDe(c);if(!w.pente||c.rec>0||c.mun[c.arma]>=penteDe(c,c.arma))return;if(S.modo==='br'&&!(c.res[c.arma]>0)){if(!c.mun[c.arma])semBala(c);else if(c===EU)SOM.seco();return}c.rec=w.rec;c.mira=false;SOM.rec(c===EU?0:c,c.arma)}
 function troca(c,a){if(c.caido||!a||a===c.arma||(a!=='peixeira'&&a!==c.prim&&a!==c.sec))return;c.arma=a;c.kitT=0;c.rec=0;c.tc=.35;c.mira=false;c.saca=.3}
 function danoTropa(m,q,c){m.hp-=q;po(m.x,m.y+.6,m.z,3,0xffe2b8,2,.07,.3);if(c===EU){HUD.hit=.12;HUD.cab=0;SOM.acerto()}if(m.hp<=0&&!m.fim){m.fim=1;if(c){c.ouro+=50;c.ult=min(100,c.ult+4);if(c===EU){SOM.ouro();numero(m.x,m.y+1.2,m.z,'+50',2)}}}}
-function danoTorre(t,q,c){t.hp-=q;if(c===EU){HUD.hit=.12;HUD.cab=0;SOM.acerto();numero(t.x,4,t.z,Math.round(q))}if(t.hp<=0){t.m.geometry=t.g[1];t.o.visible=false;H[t.i]=1.1;bum(t.x,2,t.z,0xffc860,3);SOM.boom(t);S.sombra=1;for(const a of amigos(c))a.ouro+=100;aviso('Torre destruída',c.time?'Eles derrubaram a sua':'+100 de ouro pro time',2)}}
+function danoTorre(t,q,c){t.hp-=q;if(c===EU){HUD.hit=.12;HUD.cab=0;SOM.acerto();numero(t.x,4,t.z,Math.round(q))}if(t.hp<=0){t.m.geometry=t.g[1];t.o.visible=false;H[t.i]=1.1;bum(t.x,2,t.z,0xffc860,3);SOM.boom(t);S.sombra=1;for(const a of amigos(c))a.ouro+=100;if(S.lol)S.extra[c.time]+=5;aviso('Torre destruída',S.lol?c.time?'+5 pontos para eles':'+5 pontos para o seu time':c.time?'Eles derrubaram a sua':'+100 de ouro pro time',2)}}
 
 // ---------- visão ----------
 // há fumaça entre os dois pontos?
@@ -268,7 +291,7 @@ const HAB={
       for(const e of emVolta(c,10,inimigos(c)))if(livre(c.x,olhoY(c),c.z,e.x,olhoY(e),e.z)){e.stun=max(e.stun,2);rastro(V(c.x,c.y+1.3,c.z),V(e.x,e.y+1.2,e.z),0xbff6ff);po(e.x,e.y+1.2,e.z,18,0x9ff0ff,3,.13,.7,0);dano(e,55,c,{w:'x'})}}},
   george:{
     q(c){c.acel=3.5;c.lento=0;SOM.magia(c,300);po(c.x,c.y+.6,c.z,20,0xff8a1f,4,.2,.6,-1)},
-    e(c){c.sobre=4;c.rec=0;if(ARMAS[c.arma].pente)c.mun[c.arma]=ARMAS[c.arma].pente;po(c.x,c.y+1,c.z,20,0xffe03a,3,.14,.6,-1);nota(c,.5,.35,200,1400,'square')},
+    e(c){c.sobre=4;c.rec=0;if(ARMAS[c.arma].pente)c.mun[c.arma]=armaDe(c).pente;po(c.x,c.y+1,c.z,20,0xffe03a,3,.14,.6,-1);nota(c,.5,.35,200,1400,'square')},
     x(c){for(let i=0;i<8;i++){const m=new THREE.Mesh(MISSIL,matV),a=c.yaw+rnd(-.9,.9);let alvo=null;
       proj({c,o:m,x:c.x,y:c.y+2,z:c.z,vx:-sin(a)*4,vy:9+R()*3,vz:-cos(a)*4,vida:3.4,r:.45,esc:1.4,up(p,dt){if(p.t>.35){if(!alvo||!alvo.vivo){let md=1e9;for(const e of inimigos(c)){if(e.invis>0||e.merg>0)continue;const d=dist(p,e)*(.7+((e.id*7+i*3)%5)*.15);if(d<md&&d<38&&livre(p.x,p.y,p.z,e.x,e.y+1.2,e.z)){md=d;alvo=e}}}
         let tx=-sin(c.yaw)*20,ty=-6,tz=-cos(c.yaw)*20;if(alvo){tx=alvo.x-p.x;ty=alvo.y+1-p.y;tz=alvo.z-p.z}const q=hypot(tx,ty,tz)||1,k=min(1,dt*6),v=17;p.vx=lerp(p.vx,tx/q*v,k);p.vy=lerp(p.vy,ty/q*v,k);p.vz=lerp(p.vz,tz/q*v,k)}aponta(m,p.vx,p.vy,p.vz);po(p.x,p.y,p.z,1,0xffc070,.8,.18,.5,-1)},
@@ -301,7 +324,7 @@ function projUp(dt){
 // ---------- corpo: movimento comum ----------
 function anda(c,dx,dz,dt){
   if(c.balao)return; // quem leva é o balão
-  const w=ARMAS[c.arma];let v=5.5*CAMPEOES[c.k].vel*w.vel*(c.itens.bota?1.1:1)*(c.lento>0?.5:1)*(c.invis>0?1.2:1)*(c.acel>0?1.4:1)*(c.giro>0?1.25:1)*(c.merg>0?1.7:1)*(c.sapo>0?.6:1)*(c.encanto>0?.5:1)*(c.mira?miraDe(c)===3?.75:.5:1)*(c.queda?2.75:1)*(c.caido?.22:1)*(c.kitT>0?.55:1);
+  const w=armaDe(c);let v=5.5*CAMPEOES[c.k].vel*w.vel*(c.itens.bota?1.1:1)*(c.lento>0?.5:1)*(c.invis>0?1.2:1)*(c.acel>0?1.4:1)*(c.embalo>0?1.4:1)*(c.giro>0?1.25:1)*(c.merg>0?1.7:1)*(c.sapo>0?.6:1)*(c.encanto>0?.5:1)*(c.mira?miraDe(c)===3?.75:.5:1)*(c.queda?2.75:1)*(c.caido?.22:1)*(c.kitT>0?.55:1);
   if(c.stun>0||c.preso>0||c.faz)dx=dz=0;const k=min(1,dt*(c.ar?3:12));c.vx+=(dx*v-c.vx)*k;c.vz+=(dz*v-c.vz)*k;
   let mx=c.vx*dt,mz=c.vz*dt;if(c.dash){mx=c.dash.x*30*dt;mz=c.dash.z*30*dt;c.dash.t-=dt;if(c.dash.chute)for(const e of inimigos(c))if(c.dash.chute&&dist(c,e)<1.7&&abs(e.y-c.y)<2&&!(e.merg>0)){c.dash.chute=0;c.dash.t=0;e.stun=max(e.stun,.6);dano(e,48,c,{w:'q'});empurra(e,c,15,.32);bum(e.x,e.y+1,e.z,0xffd870,1.3);SOM.boom(e)}po(c.x,c.y+.4,c.z,2,0xf2e3b8,2,.18,.4,1);if(c.dash.t<=0)c.dash=null}
   if(c.carga>0){c.stun=c.lento=c.preso=0;mx=-sin(c.yaw)*13*dt;mz=-cos(c.yaw)*13*dt;c.vx=mx/dt*.5;c.vz=mz/dt*.5;po(c.x,c.y+.3,c.z,2,0xd9cfa8,3,.2,.5,1);
@@ -317,14 +340,16 @@ const empurra=(e,de,v,t)=>{const d=dist(e,de)||1;e.emp={x:(e.x-de.x)/d*v,z:(e.z-
 const pula=c=>{if(c.balao)return salta(c);if(c.caido||c.stun>0||c.preso>0||c.faz)return;if(!c.ar){c.vy=6.1;c.ar=true;c.duplo=1}else if(c.itens.mola&&c.duplo){c.duplo=0;c.vy=6.1;po(c.x,c.y,c.z,10,0xffcb2e,2.5,.12,.4);nota(c===EU?0:c,.3,.15,300,700,'triangle')}};
 function estado(c,dt){
   const mergia=c.merg>0;if(c.prot>0&&c!==EU)po(c.x,c.y+1,c.z,1,0xffffff,2,.1,.4,-1);
-  for(const k of['tc','stun','preso','lento','invis','visto','cego','dor','cq','ce','saca','golpe','fogo','bolha','sapo','merg','encanto','acel','carga','prot','giro','sobre','gesto','recuo'])c[k]=max(0,(c[k]||0)-dt*(k==='golpe'?5:k==='recuo'?9:1));
+  for(const k of['tc','stun','preso','lento','invis','visto','cego','dor','cq','ce','saca','golpe','fogo','bolha','sapo','merg','encanto','acel','carga','prot','giro','sobre','gesto','recuo'])c[k]=max(0,(c[k]||0)-dt*(k==='golpe'?(armaDe(c)||0).vg||5:k==='recuo'?9:1));
   c.rk*=Math.exp(-dt*7);c.bl*=Math.exp(-dt*6);c.ult=min(100,c.ult+dt*.55);
   if(mergia){po(c.x,c.y+.5,c.z,3,0x3a1420,1.6,.34,.5,-1);if(!c.merg){anel(c.x,c.y+.1,c.z,0xc02a3a,2);po(c.x,c.y+.9,c.z,20,0x3a1420,3,.3,.6,-1);SOM.vento(c)}}
   if(c.acel>0&&(c.trilha=(c.trilha||0)-dt)<=0){c.trilha=.24;const m=new THREE.Mesh(LABA,matLaba);proj({c,o:m,x:c.x,y:chao(c.x,c.z,c.y+.1,.2),z:c.z,vx:0,vy:0,vz:0,vida:2.6,r:.1,fantasma:1,up(p){m.scale.set(1.1,1+sin(p.t*17)*.25,1.1);for(const e of emVolta(p,1.1,inimigos(c)))if(!(e.fogoT>.9)){e.fogoT=1.4;e.fogoC=c}}})}
   if(c.encanto>0&&R()<.3)po(c.x,olhoY(c)+.3,c.z,1,0xff5f9c,1.2,.14,.7,-2);
+  if(c.embalo>0){c.embalo-=dt;if(c.tiroT>S.agora-.3||S.agora-c.apanhou<1)c.embalo=0;else if(hypot(c.vx,c.vz)>3&&R()<.25)po(c.x,c.y+.15,c.z,1,c.time?0xff9a6a:0x7de0ff,1,.14,.45,-1)}
   if(c.rec>0){c.rec-=dt;if(c.rec<=0){const p=penteDe(c,c.arma);if(S.modo==='br'){const a=c.mun[c.arma]||0,q=min(p-a,c.res[c.arma]||0);c.mun[c.arma]=a+q;c.res[c.arma]-=q}else c.mun[c.arma]=p}}
   if(c.cura>0&&!c.caido){const q=min(c.cura,dt*22);c.cura-=q;c.hp=min(c.mx,c.hp+q)}
   if(S.agora-(c.apanhou||-9)>6&&!c.caido&&c.hp<c.mx*.6)c.hp=min(c.mx*.6,c.hp+dt*9); // fora da briga a vida volta até 60%
   if(c.escT>0){c.escT-=dt;if(c.escT<=0)c.esc=0}
+  if(c.sangT>0){c.sangT-=dt;c.sq=(c.sq||0)-dt;if(c.sq<=0){c.sq=.5;dano(c,5,c.sangC,{w:'peixeira'});po(c.x,c.y+1,c.z,3,c.sangF?0xff8a1f:0xe0342a,1.6,.1,.4,c.sangF?-2:1)}}
   if(c.fogoT>0){c.fogoT-=dt;c.fq=(c.fq||0)-dt;if(c.fq<=0){c.fq=.5;dano(c,6,c.fogoC,{w:'q'});po(c.x,c.y+1,c.z,4,0xff8a1f,2,.14,.4,-2)}}
 }

@@ -9,7 +9,7 @@ const MISSOES=[
   {t:'Faça 15 abates em qualquer modo',n:15,ev:'abate',xp:80},{t:'Acerte 5 abates na cabeça',n:5,ev:'abate',f:d=>d.cab,xp:90},{t:'Use habilidades 20 vezes',n:20,ev:'hab',xp:60},
   {t:'Solte 3 ultimates',n:3,ev:'ult',xp:70},{t:'Jogue 2 partidas até o fim',n:2,ev:'fim',xp:70},{t:'Vença uma partida',n:1,ev:'fim',f:d=>d.v,xp:100},
   {t:'Faça 4 abates de pistola',n:4,ev:'abate',f:d=>d.w==='garrucha'||d.w==='trabuco',xp:80},{t:'Faça 3 abates de sniper',n:3,ev:'abate',f:d=>d.w==='trovao',xp:90},{t:'Faça 5 abates de escopeta',n:5,ev:'abate',f:d=>d.w==='bacamarte',xp:80},
-  {t:'Faça 6 abates de AK ou M4',n:6,ev:'abate',f:d=>d.w==='fuzil'||d.w==='carabina',xp:80},{t:'Derrube 2 na faca',n:2,ev:'abate',f:d=>d.w==='peixeira',xp:100},{t:'Jogue 6 granadas',n:6,ev:'gran',xp:60},
+  {t:'Faça 6 abates de AK ou M4',n:6,ev:'abate',f:d=>d.w==='fuzil'||d.w==='carabina',xp:80},{t:'Derrube 2 com arma branca',n:2,ev:'abate',f:d=>d.w==='peixeira',xp:100},{t:'Jogue 6 granadas',n:6,ev:'gran',xp:60},
   {t:'Fique entre os 10 melhores no Battle Royale',n:1,ev:'fim',f:d=>d.br&&d.lug<=10,xp:90},{t:'Faça 3 abates no Battle Royale',n:3,ev:'abate',f:d=>d.modo==='br',xp:90},{t:'Plante ou desarme o cristal 2 vezes',n:2,ev:'cristal',xp:90},
   ...CH.map(k=>({t:`Faça 8 abates com ${CAMPEOES[k].n}`,n:8,ev:'abate',f:d=>d.k===k,xp:100}))];
 const hoje=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};

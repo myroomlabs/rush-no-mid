@@ -71,12 +71,13 @@ const CORES={original:['Original',null,'#8a96a0'],vermelho:['Vermelho',{H:.99,s0
 const EDIT={
   base:['Personagem',{brutus:'Cavaleiro',lyra:'Caçadora',orin:'Mago',nihil:'Mascarado',kenzo:'Monge',vesper:'Encapuzado',mike:'Robô parrudo',george:'Robô batedor'}],
   corpo:['Corpo',{normal:'Normal',forte:'Fortão',baixo:'Baixinho'}],
+  branca:['Arma branca',Object.fromEntries(Object.entries(BRANCAS).map(([k,b])=>[k,b.n]))],
   topo:['Cabelo ou chapéu',{nada:'Nada',moicano:'Moicano',black:'Black power',bone:'Boné',cartola:'Cartola',palha:'Palha',coroa:'Coroa',chifre:'Chifres'}],
   rosto:['Rosto',{nada:'Nada',escuros:'Óculos escuros',grau:'Óculos de grau',bigode:'Bigode',fone:'Fone'}],
   costas:['Costas',{nada:'Nada',capa:'Capa',asas:'Asas',jato:'Jato'}]
 };
 const EDCOR={cor:'Cor da roupa',ccab:'Cor do chapéu e da capa'};
-const MEU0={nome:'Meu herói',base:'brutus',corpo:'normal',topo:'nada',rosto:'escuros',costas:'capa',cor:'azul',ccab:'vermelho',q:'orin',e:'vesper',x:'george'};
+const MEU0={nome:'Meu herói',base:'brutus',corpo:'normal',branca:'katana',topo:'nada',rosto:'escuros',costas:'capa',cor:'azul',ccab:'vermelho',q:'orin',e:'vesper',x:'george'};
 // k: escala do modelo
 const CORPOS={normal:{hp:160,vel:1,r:.36,k:1,t:'160 de vida, velocidade normal'},forte:{hp:200,vel:.94,r:.44,k:1.1,t:'200 de vida, mais lento'},baixo:{hp:140,vel:1.07,r:.32,k:.86,t:'140 de vida, mais rápido'}};
 // modelo, cores, acessórios e escala de um campeão com a skin dada
@@ -119,7 +120,7 @@ function preparaMira(M){
   for(const t of 'lc'){q0();const s=mv(M.id.UpperArmR),r=alcance('R'),c=t==='c',p=V(lerp(s.x,0,c?.6:.35),s.y-r*(c?.1:.3),s.z-r*(c?.82:.5));ik('R',p,1);const m=ponta('R'),ge=m.clone(),es=mv(M.id.UpperArmL),al=c?m.clone().add(V(-.05,-.02,-.02)):ge.clone().add(V(-.01,.045,-.36));
     // a mão esquerda vai até onde o braço alcança no cano
     if(!c){const R_=alcance('L')*.97;while(al.distanceTo(es)>R_&&al.z<ge.z-.05)al.z+=.02}ik('L',al,-1);
-    const pq=os[M.peito].getWorldQuaternion(new THREE.Quaternion()).invert(),gp=os[M.peito].worldToLocal(ge.clone()),q={};for(let i=0;i<M.nb;i++)if(M.bra[i])q[i]=os[i].quaternion.clone();M.mira[t]={q,gp,gq:pq,gz:V(0,0,1).applyQuaternion(pq)}}
+    const pq=os[M.peito].getWorldQuaternion(new THREE.Quaternion()).invert(),gp=os[M.peito].worldToLocal(ge.clone()),q={};for(let i=0;i<M.nb;i++)if(M.bra[i])q[i]=os[i].quaternion.clone();const mq={};if(c)for(const l of 'LR')mq[l]=os[M.mao[l][0]].getWorldQuaternion(new THREE.Quaternion()).invert();M.mira[t]={q,gp,mq,gq:pq,gz:V(0,0,1).applyQuaternion(pq)}}
 }
 function ossosDe(M,top){const os=M.pai.map(()=>new THREE.Bone());M.pai.forEach((p,i)=>(p<0?top:os[p]).add(os[i]));return os}
 const ACG={};
@@ -128,8 +129,8 @@ const ESFERA=new THREE.Sphere(V(0,1,0),2.2);
 function boneco(k,time,skin){
   const v=visual(k,skin||0),M=modelo(v.m),mt=mats(v.m,v.c),o=new THREE.Group(),top=new THREE.Group(),ossos=ossosDe(M,top),sk=new THREE.Skeleton(ossos,M.inv),corpo=new THREE.SkinnedMesh(M.g,mt.n),arma=new THREE.Mesh(GARMA.fuzil,MARMA.fuzil.n),fogo=fogoDe(),ac=[],I=new THREE.Matrix4();
   corpo.boundingSphere=ESFERA;top.add(corpo);corpo.bind(sk,I);let cas=null;if(time!=null){cas=new THREE.SkinnedMesh(M.gc,CASCO[time?1:0]);cas.boundingSphere=ESFERA;top.add(cas);cas.bind(sk,I)}
-  arma.scale.setScalar(1.38);arma.add(fogo);ossos[M.peito].add(arma);
+  arma.scale.setScalar(1.38);arma.add(fogo);ossos[M.peito].add(arma);const br=['R','L'].map(l=>{const m=new THREE.Mesh(GARMA.peixeira,MARMA.peixeira.n);m.scale.setScalar(1.3);m.position.copy(M.mao[l][1]);m.visible=false;ossos[M.mao[l][0]].add(m);return m});
   for(const [t,c] of v.a){const costas=t==='capa'||t==='asas'||t==='jato',ch=v.m+t+c,m=new THREE.Mesh(ACG[ch]||(ACG[ch]=monta(AC_[t](...CABECA[v.m],c))),matV),i=costas?M.peito:M.id.Head;m.matrixAutoUpdate=false;m.matrix.copy(M.inv[i]);if(costas&&CAMPEOES[v.m].robo)m.matrix.multiply(M4.makeTranslation(0,.25,.1));ossos[i].add(m);ac.push(m)}
-  const sapo=new THREE.Mesh(SAPO,matV);sapo.visible=false;top.scale.setScalar(v.k);o.add(sapo,top);const g={o,top,M,ossos,sk,corpo,cas,arma,fogo,sapo,ac,mt,k,curta:null,esc:v.k};anima(g,{t:0,m:0});return g;
+  const sapo=new THREE.Mesh(SAPO,matV);sapo.visible=false;top.scale.setScalar(v.k);o.add(sapo,top);const g={o,top,M,ossos,sk,corpo,cas,arma,br,fogo,sapo,ac,mt,k,curta:null,esc:v.k};anima(g,{t:0,m:0});return g;
 }
 const soltaBoneco=g=>{cena.remove(g.o);g.sk.dispose()};
