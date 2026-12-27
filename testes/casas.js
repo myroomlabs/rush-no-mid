@@ -1,0 +1,12 @@
+const {abre}=require('./pw.js');(async()=>{const {b,p}=await abre({v:{width:844,height:390}});p.setDefaultTimeout(9000);
+console.log(await p.evaluate(()=>{const G=RNM,o=[];G.CFG.modo='br';G.CFG.eq=1;G.comecaPartida();G.S.t=.01;for(let i=0;i<260;i++)G.passo(.033);const W=G.W,cs=G.MUNDOS.br.casas;o.push('casas '+[0,1,2].map(a=>cs.filter(c=>c.an===a).length));
+let ok=0,rui=[];for(const c of cs.filter(c=>c.an)){const r=G.rota(96,92,c.ex,c.ez,null,0,3);if(r.length&&r[r.length-1].l)ok++;else rui.push(c.x+','+c.z)}o.push('andar alcançável '+ok+' de '+cs.filter(c=>c.an).length+' falhas '+rui.join(' '));
+// um corpo sobe de verdade seguindo o caminho
+let sob=0,tot=0;for(const c of cs.filter(c=>c.an)){tot++;const e=G.EU;const r=G.rota(96,92,c.ex,c.ez,null,0,3);const q=r.slice(-9);if(!q.length)continue;e.vivo=true;e.hp=999;e.queda=0;e.stun=e.preso=0;e.faz=null;e.dash=e.emp=null;e.x=q[0].x;e.z=q[0].z;e.y=q[0].l?3:0;e.vx=e.vz=e.vy=0;let i=0,k=0;while(i<q.length&&k++<700){const d=Math.hypot(q[i].x-e.x,q[i].z-e.z);if(d<.4){i++;continue}G.anda(e,(q[i].x-e.x)/d,(q[i].z-e.z)/d,.033)}if(Math.abs(e.y-3)<.1&&i>=q.length)sob++;else if(rui.length<3){rui.push(1);o.push('travou '+[c.an,e.x-c.ex,e.z-c.ez,e.y,i,q.length].map(v=>+v.toFixed(2)))}}o.push('subiu '+sob+' de '+tot);
+// laje barra tiro e cabeça
+const c=cs.find(c=>c.an===2);let t=G.ray(c.x,1.5,c.z,0,1,0,20);o.push('tiro para cima bate a '+t.toFixed(2)+' de cima '+G.ray(c.x,5,c.z,.01,-1,0,20).toFixed(2)+' teto '+G.teto(c.x,c.z,0));const e=G.EU;e.x=c.x;e.z=c.z;e.y=0;e.vy=0;e.ar=false;G.pula(e);let m=0;for(let i=0;i<40;i++){G.anda(e,0,0,.02);m=Math.max(m,e.y)}o.push('pulo dentro '+m.toFixed(2)+' volta '+e.y);window.CC=cs;return o.join('\n')}));
+const sh=async(n,x,z,y,yaw,pit)=>{await p.evaluate(([x,z,y,yaw,pit])=>{const G=RNM,e=G.EU;document.getElementById('hud').style.visibility='hidden';e.vivo=true;e.queda=0;e.x=x;e.z=z;e.y=y;e.yaw=yaw;e.pitch=pit;G.desenha(.3);G.desenha(.3);G.desenha(.02)},[x,z,y,yaw,pit]);await p.screenshot({path:`telas/c${n}.jpg`,type:'jpeg'})};
+const c=await p.evaluate(()=>{const f=a=>CC.find(c=>c.an===a&&Math.hypot(c.x-97,c.z-93)<30)||CC.find(c=>c.an===a);return [f(1),f(2)]});
+const at=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z);let q=c[1],v={x:97,z:93};
+await sh(0,97,93,0,at(v,q),.12);await sh(1,q.x,q.z,0,at(q,{x:q.ex,z:q.ez+4}),.1);await sh(2,q.x,q.z,3,at(q,{x:q.ex,z:q.ez}),-.1);q=c[0];await sh(3,q.ex,q.ez,3,at({x:q.ex,z:q.ez},v),-.1);await sh(4,97,93,14,.6,-.35);
+await b.close()})().catch(e=>{console.log('FALHA',e.message.slice(0,700));process.exit(1)})

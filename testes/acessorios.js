@@ -1,0 +1,14 @@
+const {abre}=require('./pw.js');const P=process.argv[2];(async()=>{const {b,p}=await abre({v:P==='p'?{width:390,height:780}:{width:844,height:390}});p.setDefaultTimeout(9000);let n=0;
+const sh=async()=>{await p.evaluate(()=>{for(let i=0;i<8;i++)RNM.desenha(.05)});await p.screenshot({path:`telas/a${P}${n++}.jpg`,type:'jpeg'})};
+// loja clássica
+await p.selectOption('#modo','bomba');await p.click('#jogar');await p.evaluate(()=>{RNM.EU.ouro=5000;document.getElementById('gc').previousElementSibling.scrollIntoView()});await p.evaluate(()=>{const b=document.querySelector('#ga [data-k=fuzil]');b.click()});for(const k of['reddot','sil','tracante','pente'])await p.click(`#gc [data-k=${k}]`);
+console.log(await p.evaluate(()=>{const e=RNM.EU;return 'clássico ouro '+e.ouro+' ace '+Object.keys(e.ace)+' pente '+e.mun.fuzil}));await p.evaluate(()=>document.getElementById('gc').previousElementSibling.scrollIntoView());await p.screenshot({path:`telas/a${P}${n++}.jpg`,type:'jpeg'});
+// modo livre: limite de três e efeito de cada um
+await p.evaluate(()=>{RNM.CFG.modo='equipe';RNM.CFG.mapa='selva';RNM.CFG.auto=0;RNM.comecaPartida()});for(const k of['laser','sil','cabo'])await p.click(`#gc [data-k=${k}]`);console.log(await p.evaluate(()=>'livre '+Object.keys(RNM.EU.ace)));await p.click('#pronto');
+console.log(await p.evaluate(()=>{const G=RNM,e=G.EU,o=[];for(let i=0;i<5;i++)G.passo(.033);for(const c of G.Cs)if(c!==e){c.x=5;c.z=5;c.stun=1e9}e.prot=0;
+const mede=(ace,m)=>{e.ace=ace;e.arma=e.prim='fuzil';e.mira=!!m;let s=0,rk=0;const y0=e.yaw;for(let i=0;i<60;i++){e.tc=0;e.rec=0;e.mun.fuzil=30;e.bl=0;e.rk=0;e.vx=e.vz=0;G.tiro(e);rk+=e.rk}e.yaw=y0;return (rk/60).toFixed(4)};o.push('coice normal '+mede({})+' punho '+mede({cabo:1})+' reddot mirando '+mede({reddot:1},1));e.ace={pente:1};o.push('pentes '+['garrucha','fuzil','besta','rojao','trovao'].map(a=>G.penteDe(e,a)));e.ace={reddot:1};o.push('mira '+['fuzil','carabina','trovao','rojao','garrucha'].map(a=>{e.arma=a;return G.miraDe(e)}));return o.join(' | ')}));
+const pose=(k,ace,m)=>p.evaluate(([k,ace,m])=>{const G=RNM,e=G.EU;e.x=37;e.z=60;e.y=0;e.yaw=0;e.pitch=0;e.rk=0;e.ace=ace;e.sec='garrucha';e.prim=G.ARMAS[k].slot===1?k:null;if(!e.prim)e.sec=k;e.arma=k;e.mun[k]=20;e.rec=0;e.saca=0;e.mira=!!m;e.tc=0;e.fogo=0;e.recuo=0;e.golpe=0},[k,ace,m]);
+const T={reddot:1,sil:1,cabo:1,laser:1};
+for(const k of['fuzil','matraca','bacamarte','enxame','besta','garrucha','trabuco'].slice(0,P==='p'?1:9)){await pose(k,T,0);await sh();await pose(k,T,1);await sh()}
+await pose('fuzil',{tracante:1},0);await p.evaluate(()=>{const e=RNM.EU;for(let i=0;i<3;i++){e.tc=0;e.yaw=(i-1)*.05;RNM.tiro(e)}RNM.desenha(.01)});await p.screenshot({path:`telas/a${P}${n++}.jpg`,type:'jpeg'});
+await b.close()})().catch(e=>{console.log('FALHA',e.message.slice(0,900));process.exit(1)})
