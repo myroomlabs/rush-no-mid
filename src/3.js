@@ -99,6 +99,8 @@ const forca=time=>CFG.nivel==='auto'?lvl()/8:time?NIVEIS[CFG.nivel].k:NIVEIS.med
 const DIF=(time=1)=>{const k=forca(time);return{rea:lerp(.75,.2,k),err:max(.008,lerp(.075,.014,k)),giro:lerp(3.4,10,k),dano:lerp(.5,1,k),cab:lerp(.04,.4,k)}};
 const olhoY=c=>c.y+alt(c);
 const brancaK=k=>BRANCAS[k==='meu'?CFG.meu.branca:BRANCA_DE[k]]||BRANCAS.faca,brancaDe=c=>brancaK(c.k),armaDe=c=>c.arma==='peixeira'?brancaDe(c):ARMAS[c.arma];
+// classe Mecha: corpo de aço, não sangra, não queima e não vira sapo, mas toda cura rende menos
+const mecha=c=>CLASSES.mecha.k.includes(c.k),rendeCura=c=>mecha(c)?.6:1;
 const inerte=c=>c.caido>0||c.queda>0||c.stun>0||c.sapo>0||c.merg>0||c.encanto>0||c.carga>0; // não atira nem usa habilidade
 const frente=c=>{const p=c.pitch+(c.rk||0);return V(-sin(c.yaw)*cos(p),sin(p),-cos(c.yaw)*cos(p))};
 const rivais=c=>Cs.filter(e=>e.time!==c.time&&e.vivo),alvos=()=>S.chefe&&S.chefe.vivo?[...Cs,S.chefe]:Cs; // rivais são só jogadores, inimigos e alvos contam o dragão da ilha
@@ -121,7 +123,7 @@ function dano(t,q,src,o={}){
   else if(src&&src.id>=0&&src.bot)q*=t===EU?DIF().dano:S.modo==='br'?(!src.time&&S.eq>1?.42:S.eq>1?.2:.24):.62; // briga entre bots é mais demorada
   if(t.esc>0){const u=min(t.esc,q);t.esc-=u;q-=u}
   if(t.arm>0&&!o.puro){const u=min(t.arm,q*.45);t.arm-=u;q-=u}
-  t.hp-=q;t.dor=.09;t.apanhou=S.agora;if(src&&src!==t){if(src.id>=0)t.quem[src.id]=S.agora;if(src.itens.dente)src.hp=min(src.mx,src.hp+q*.2);src.ult=min(100,src.ult+q*.09);
+  t.hp-=q;t.dor=.09;t.apanhou=S.agora;if(src&&src!==t){if(src.id>=0)t.quem[src.id]=S.agora;if(src.itens.dente)src.hp=min(src.mx,src.hp+q*.2*rendeCura(src));src.ult=min(100,src.ult+q*.09);
     if(t.b&&!(src.ace&&src.ace.sil&&R()<.5)){t.b.susto=S.agora;t.b.sx=src.x;t.b.sz=src.z}}
   if(src===EU){numero(t.x,olhoY(t)+.35,t.z,Math.round(q),o.cab);HUD.hit=o.cab?.22:.15;HUD.cab=o.cab;(o.cab?SOM.cabeca:SOM.acerto)()}
   if(t===EU&&src){HUD.dor=1;if(src!==t)HUD.setas.push({x:src.x,z:src.z,t:1.1});SOM.ai()}
@@ -146,7 +148,7 @@ function mata(t,src,o){
 // golpe de arma branca
 const EFEITO={
   facao(c,e){e.sangT=2.6;e.sangC=c;e.sangF=0},cajado(c,e){e.sangT=2.1;e.sangC=c;e.sangF=1;po(e.x,e.y+1.1,e.z,10,0xff8a1f,3,.16,.4,-1)},
-  foice(c,e,q){c.hp=min(c.mx,c.hp+q*.3);po(c.x,c.y+1,c.z,5,0x7dffb0,1.6,.1,.5,-1)},
+  foice(c,e,q){c.hp=min(c.mx,c.hp+q*.3*rendeCura(c));po(c.x,c.y+1,c.z,5,0x7dffb0,1.6,.1,.5,-1)},
   bastao(c,e){empurra(e,c,8,.18)},
   martelo(c,e){e.stun=max(e.stun,.4);anel(e.x,e.y+.1,e.z,0xffb43a,1.8);if(c===EU)HUD.treme=max(HUD.treme,.5)},
   serra(c,e){e.lento=max(e.lento,.35);po(e.x,e.y+1.1,e.z,2,0xffc040,3,.07,.25,1)},
@@ -265,7 +267,7 @@ const HAB={
       const m=new THREE.Mesh(F.c,bas(0x7a3fd0,{transparent:true,opacity:.5,depthWrite:false})),y=chao(p.x,p.z,p.y+.4,.2);SOM.agua(p);bum(p.x,y+.3,p.z,0x9a4ff0,2);
       proj({c,o:m,x:p.x,y:y+.05,z:p.z,vx:0,vy:0,vz:0,vida:5,r:.1,fantasma:1,tq:0,up(q,dt){const s=6.4*min(1,q.t*5,(5-q.t)*3);m.scale.set(s,.06,s);if(R()<.7){const a=R()*6.28,d=R()*3;po(q.x+cos(a)*d,q.y,q.z+sin(a)*d,1,0xc79aff,1.6,.2,.8,-1.5)}
         for(const e of emVolta(q,3.2,inimigos(c)))e.lento=max(e.lento,.4);q.tq-=dt;if(q.tq<=0){q.tq=.5;for(const e of emVolta(q,3.2,inimigos(c)))dano(e,8,c,{w:'q'})}}})}});SOM.magia(c,240)},
-    e(c){lanca(c,25,{o:new THREE.Mesh(F.h,bas(0xd070ff)),esc:.45,r:.42,vida:1.5,up(p){po(p.x,p.y,p.z,2,0xd070ff,1.4,.12,.4,0)},pega(e){e.sapo=2.5;e.mira=false;e.faz=null;po(e.x,e.y+.8,e.z,24,0xd070ff,3.5,.2,.7,1);dano(e,8,c,{w:'e'});nota(e,.7,.12,170,110,'square');nota(e,.7,.16,190,100,'square',.17)}});SOM.magia(c,560)},
+    e(c){lanca(c,25,{o:new THREE.Mesh(F.h,bas(0xd070ff)),esc:.45,r:.42,vida:1.5,up(p){po(p.x,p.y,p.z,2,0xd070ff,1.4,.12,.4,0)},pega(e){if(mecha(e)){po(e.x,e.y+1.1,e.z,16,0xffd23f,3.5,.08,.4);dano(e,8,c,{w:'e'});return}e.sapo=2.5;e.mira=false;e.faz=null;po(e.x,e.y+.8,e.z,24,0xd070ff,3.5,.2,.7,1);dano(e,8,c,{w:'e'});nota(e,.7,.12,170,110,'square');nota(e,.7,.16,190,100,'square',.17)}});SOM.magia(c,560)},
     x(c){const [x,y,z]=miraChao(c,20),g=new THREE.Group(),n=new THREE.Mesh(F.s,bas(0x0a0412));n.scale.setScalar(1.5);g.add(n);for(let i=0;i<3;i++){const m=new THREE.Mesh(F.t,brilho([0xb060ff,0x6a3fff,0xff7ae0][i],.9));m.scale.set(2.4+i*.9,2.4+i*.9,1);m.rotation.set(PI/2+(i-1)*.35,i*.4,0);g.add(m)}
       proj({c,o:g,x,y:y+1.3,z,vx:0,vy:0,vz:0,vida:3,r:.1,fantasma:1,tq:0,up(p,dt){g.scale.setScalar(min(1,p.t*4)*(1+sin(p.t*20)*.05));g.rotation.y+=dt*4;const a=R()*6.28,q=2+R()*4;po(p.x+cos(a)*q,p.y+rnd(-.8,1),p.z+sin(a)*q,2,0xb060ff,.8,.16,.5,0);
         for(const e of emVolta(p,7,inimigos(c))){const q=dist(e,p);if(q>1.2&&!(e.merg>0))e.emp={x:(p.x-e.x)/q*4.2,z:(p.z-e.z)/q*4.2,t:.06}}p.tq-=dt;if(p.tq<=0){p.tq=.5;nota(p,.5,.45,90,45,'sawtooth');for(const e of emVolta(p,3.5,inimigos(c)))dano(e,7,c,{w:'x'})}},
@@ -347,8 +349,9 @@ function estado(c,dt){
   if(c.encanto>0&&R()<.3)po(c.x,olhoY(c)+.3,c.z,1,0xff5f9c,1.2,.14,.7,-2);
   if(c.embalo>0){c.embalo-=dt;if(c.tiroT>S.agora-.3||S.agora-c.apanhou<1)c.embalo=0;else if(hypot(c.vx,c.vz)>3&&R()<.25)po(c.x,c.y+.15,c.z,1,c.time?0xff9a6a:0x7de0ff,1,.14,.45,-1)}
   if(c.rec>0){c.rec-=dt;if(c.rec<=0){const p=penteDe(c,c.arma);if(S.modo==='br'){const a=c.mun[c.arma]||0,q=min(p-a,c.res[c.arma]||0);c.mun[c.arma]=a+q;c.res[c.arma]-=q}else c.mun[c.arma]=p}}
-  if(c.cura>0&&!c.caido){const q=min(c.cura,dt*22);c.cura-=q;c.hp=min(c.mx,c.hp+q)}
-  if(S.agora-(c.apanhou||-9)>6&&!c.caido&&c.hp<c.mx*.6)c.hp=min(c.mx*.6,c.hp+dt*9); // fora da briga a vida volta até 60%
+  if(mecha(c))c.fogoT=c.sangT=c.sapo=0;
+  if(c.cura>0&&!c.caido){const q=min(c.cura,dt*22);c.cura-=q;c.hp=min(c.mx,c.hp+q*rendeCura(c))}
+  if(S.agora-(c.apanhou||-9)>6&&!c.caido&&c.hp<c.mx*.6)c.hp=min(c.mx*.6,c.hp+dt*9*rendeCura(c)); // fora da briga a vida volta até 60%
   if(c.escT>0){c.escT-=dt;if(c.escT<=0)c.esc=0}
   if(c.sangT>0){c.sangT-=dt;c.sq=(c.sq||0)-dt;if(c.sq<=0){c.sq=.5;dano(c,5,c.sangC,{w:'peixeira'});po(c.x,c.y+1,c.z,3,c.sangF?0xff8a1f:0xe0342a,1.6,.1,.4,c.sangF?-2:1)}}
   if(c.fogoT>0){c.fogoT-=dt;c.fq=(c.fq||0)-dt;if(c.fq<=0){c.fq=.5;dano(c,6,c.fogoC,{w:'q'});po(c.x,c.y+1,c.z,4,0xff8a1f,2,.14,.4,-2)}}

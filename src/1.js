@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='3.1.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='4.0.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
@@ -42,7 +42,7 @@ const ITENS={
 };
 // acessórios valem para todas as armas que a pessoa carrega
 const ACE={
-  reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar ou ao segurar o tiro no PC, e junta os tiros. Na M4, entra no lugar da luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
+  reddot:{n:'Red dot',preco:300,d:'A arma sobe até o olho ao mirar ou ao segurar o tiro no PC, e junta os tiros. Na M4, entra no lugar da luneta',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M12 2v3M12 19v3M2 12h3M19 12h3'},
   tracante:{n:'Traçante',preco:250,d:'Rastro verde que marca quem você acerta, até atrás da parede',i:'M3 21L14 10M8 21l4-4M3 16l4-4M14 10l1-5 6-2-2 6z'},
   sil:{n:'Silenciador',preco:400,d:'Tiro abafado, e atirar de dentro do mato não entrega você',i:'M3 9h12v6H3zM15 10.500h6M15 13.500h6M6 9v6M9 9v6M12 9v6'},
   pente:{n:'Pente estendido',preco:500,d:'30% mais bala no pente',i:'M8 3h7l2 17-7 1zM9 8h6M10 12h6M10 16h6'},
@@ -65,9 +65,20 @@ const MODOS={
 };
 const ESCADA=['garrucha','trabuco','matraca','bacamarte','carabina','fuzil','enxame','besta','trovao','rojao','peixeira'];
 const IC={giro:'M12 12L20 4M20 4l-1 5M20 4l-5 1M12 12L4 20M4 12a8 8 0 0 1 4-7M20 12a8 8 0 0 1-4 7',gelo:'M12 3v18M4 7.500l16 9M20 7.500l-16 9M9 4l3 3 3-3M9 20l3-3 3 3',meteoro:'M14 10a5 5 0 1 0 0 9 5 5 0 0 0 0-9M9 9L3 3M13 8l-3-5M8 13L3 10',buraco:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 14c2-9 13-12 18-6M21 10c-2 9-13 12-18 6',punho:'M6 11V8a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v7c0 4-3 6-6 6s-6-2-6-6zM10 8v4M14 7v5',adaga:'M20 4L9 15M20 4l-1 5L11 17M20 4l-5 1L7 13M6 14l4 4M8 16l-4 4',gancho:'M12 3v9M12 12a4 4 0 1 0 4 4M16 16l-3-1M16 16l1-3M9 3h6',raio:'M13 3L6 13h5l-1 8 8-11h-6z',missil:'M14 4c4-1 6 0 6 0s1 2 0 6l-7 7-6-6zM7 11l-3 1 2-4 4-1M13 17l-1 3 4-2 1-4M6 18l-2 2',fogo:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3-1-5 1-9z',tiro:'M12 4v4M12 16v4M4 12h4M16 12h4M12 12h.01',pulo:'M12 20V6M6 11l6-6 6 6',rec:'M19 12a7 7 0 1 1-2-5M19 3v5h-5',troca:'M4 8h14l-4-4M20 16H6l4 4',mira:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6',
-  vento:'M5 6h14M7 10h11M9 14h7M11 18h3',some:'M4 12c4-6 12-6 16 0-4 6-12 6-16 0M4 4l16 16',bolha:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M9 8c-1 1-2 2-2 4',nota:'M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M19 16a3 3 0 1 1-3-3',onda:'M3 18c5 0 5-12 12-12 4 0 5 5 1 6 0 4 3 6 5 6z',sol:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',cobra:'M4 19h10a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h7M17 3v4l3-2z',trap:'M4 15c0-5 4-8 8-8s8 3 8 8M4 15l3-3 2 3 3-3 3 3 2-3 3 3M12 7V4',olho:'M3 12c4-6 14-6 18 0-4 6-14 6-18 0M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',flecha:'M4 20L20 4M13 4h7v7M4 15v5h5',muro:'M3 20V8h6v12M9 20V4h6v16M15 20V9h6v11z',grito:'M4 9v6h4l5 5V4L8 9zM16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14',pocao:'M9 3h6M10 3v6l-5 8c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-8V3M7 15h10',sapo:'M4 15c0-4 3-6 8-6s8 2 8 6-3 5-8 5-8-1-8-5M7 10a2.500 2.500 0 1 1 3-3M17 10a2.500 2.500 0 1 0-3-3M8 15c2 2 6 2 8 0',caldo:'M3 10h18M5 10c-2 6 1 10 7 10s9-4 7-10M9 6V4M13 7V3M17 6V5',coice:'M8 20H5V12a7 7 0 0 1 14 0v8h-3v-8a4 4 0 0 0-8 0z',rastro:'M4 19c4 0 4-4 8-4s4-4 8-4M7 12c-2-3 1-4 0-7 3 2 4 5 2 7M15 7c-1-2 1-3 0-5 3 2 3 4 1 6',corre:'M4 7h7M3 12h8M4 17h7M13 6l6 6-6 6',jato:'M3 9c4-3 6 3 10 0s5 0 8 0M3 15c4-3 6 3 10 0s5 0 8 0',mergulho:'M12 3v10M8 9l4 4 4-4M3 18c3-2 5 2 9 0s6 2 9 0',amor:'M12 20C5 15 3 12 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3-2 6-9 11z',casca:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8 12h8'};
+  vento:'M5 6h14M7 10h11M9 14h7M11 18h3',some:'M4 12c4-6 12-6 16 0-4 6-12 6-16 0M4 4l16 16',bolha:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M9 8c-1 1-2 2-2 4',nota:'M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M19 16a3 3 0 1 1-3-3',onda:'M3 18c5 0 5-12 12-12 4 0 5 5 1 6 0 4 3 6 5 6z',sol:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',cobra:'M4 19h10a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h7M17 3v4l3-2z',trap:'M4 15c0-5 4-8 8-8s8 3 8 8M4 15l3-3 2 3 3-3 3 3 2-3 3 3M12 7V4',olho:'M3 12c4-6 14-6 18 0-4 6-14 6-18 0M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',flecha:'M4 20L20 4M13 4h7v7M4 15v5h5',muro:'M3 20V8h6v12M9 20V4h6v16M15 20V9h6v11z',grito:'M4 9v6h4l5 5V4L8 9zM16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14',pocao:'M9 3h6M10 3v6l-5 8c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-8V3M7 15h10',sapo:'M4 15c0-4 3-6 8-6s8 2 8 6-3 5-8 5-8-1-8-5M7 10a2.500 2.500 0 1 1 3-3M17 10a2.500 2.500 0 1 0-3-3M8 15c2 2 6 2 8 0',caldo:'M3 10h18M5 10c-2 6 1 10 7 10s9-4 7-10M9 6V4M13 7V3M17 6V5',coice:'M8 20H5V12a7 7 0 0 1 14 0v8h-3v-8a4 4 0 0 0-8 0z',rastro:'M4 19c4 0 4-4 8-4s4-4 8-4M7 12c-2-3 1-4 0-7 3 2 4 5 2 7M15 7c-1-2 1-3 0-5 3 2 3 4 1 6',corre:'M4 7h7M3 12h8M4 17h7M13 6l6 6-6 6',jato:'M3 9c4-3 6 3 10 0s5 0 8 0M3 15c4-3 6 3 10 0s5 0 8 0',mergulho:'M12 3v10M8 9l4 4 4-4M3 18c3-2 5 2 9 0s6 2 9 0',amor:'M12 20C5 15 3 12 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 6-9 11z',casca:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8 12h8'};
 const svg=k=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[k]||k}"/></svg>`;
 // h: altura dos olhos, r: raio do corpo
+// classes do menu: para entrar campeão novo, basta pôr a chave dele em k. Só organizam, não mudam força nem vida
+const CLASSES={
+  tanque:{n:'Tanque',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',k:['brutus']},
+  atirador:{n:'Atirador',i:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v6M12 16v6M2 12h6M16 12h6',k:['lyra']},
+  mago:{n:'Mago',i:'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z',k:['orin','nihil']},
+  assassino:{n:'Assassino',i:'M20 4l-9 9M20 4h-5L7 12l5 5 8-8zM9 15l-5 5M5 13l6 6',k:['vesper']},
+  suporte:{n:'Suporte',i:'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z',k:['kenzo']},
+  mecha:{n:'Mecha',i:'M5 9h14v10H5zM12 9V4M9 13v2M15 13v2M2 12v4M22 12v4',k:['mike','george']},
+  meu:{n:'Meu herói',i:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-5 4-7 8-7s8 2 8 7',k:['meu']}
+};
+const classeDe=k=>Object.keys(CLASSES).find(c=>CLASSES[c].k.includes(k))||'tanque';
 const CAMPEOES={
   brutus:{n:'Brutus',papel:'tanque',hp:216,vel:.95,h:1.6,cr:0.25,r:.42,pele:0x9a5a28,
     q:{n:'Investida',cd:11,i:'corre',d:'Avança com tudo, atropela e atordoa quem estiver na frente'},
@@ -81,7 +92,7 @@ const CAMPEOES={
     q:{n:'Bola de fogo',cd:9,i:'fogo',d:'Explode e queima quem estiver em volta'},
     e:{n:'Nevasca',cd:14,i:'gelo',d:'Congela no lugar quem estiver por perto'},
     x:{n:'Meteoro',i:'meteoro',d:'Uma pedra em chamas cai do céu onde você mirar'}},
-  nihil:{n:'Nihil',papel:'bruxo',hp:158,vel:.99,h:1.69,cr:0.21,r:.37,pele:0x8f8f93,
+  nihil:{n:'Nihil',papel:'mago sombrio',hp:158,vel:.99,h:1.69,cr:0.21,r:.37,pele:0x8f8f93,
     q:{n:'Poça maldita',cd:12,i:'pocao',d:'Deixa uma poça que envenena e atrasa'},
     e:{n:'Vira sapo',cd:16,i:'sapo',d:'Transforma o inimigo em sapo por 2,5 s'},
     x:{n:'Buraco negro',i:'buraco',d:'Puxa todo mundo em volta e implode'}},
@@ -93,11 +104,11 @@ const CAMPEOES={
     q:{n:'Passo sombrio',cd:11,i:'vento',d:'Vira fumaça por 0,8 s: rápido e intocável'},
     e:{n:'Sumiço',cd:18,i:'some',d:'Fica invisível por 4 s, até atirar'},
     x:{n:'Leque de adagas',i:'adaga',d:'Arremessa 15 adagas de uma vez'}},
-  mike:{n:'MK-80',papel:'robô guardião',hp:224,vel:.92,h:1.86,cr:.27,r:.5,robo:1,pele:0x6f97a5,
+  mike:{n:'MK-80',papel:'guardião',hp:224,vel:.92,h:1.86,cr:.27,r:.5,robo:1,pele:0x6f97a5,
     q:{n:'Gancho',cd:12,i:'gancho',d:'Agarra um inimigo e puxa até você'},
     e:{n:'Barreira',cd:15,i:'muro',d:'Levanta uma parede de pedra por 8 s'},
-    x:{n:'Pulso elétrico',i:'raio',d:'Dá choque e atordoa por 2 s quem estiver por perto'}},
-  george:{n:'G-30RGE',papel:'robô de assalto',hp:176,vel:1.02,h:1.96,cr:.24,r:.44,robo:1,pele:0x6f8a63,
+    x:{n:'Pulso elétrico',i:'raio',d:'Atordoa por 2 s quem estiver perto'}},
+  george:{n:'G-30RGE',papel:'assalto',hp:176,vel:1.02,h:1.96,cr:.24,r:.44,robo:1,pele:0x6f8a63,
     q:{n:'Turbo',cd:15,i:'rastro',d:'Corre 40% mais e deixa o chão pegando fogo'},
     e:{n:'Sobrecarga',cd:17,i:'tiro',d:'Atira 60% mais rápido por 4 s'},
     x:{n:'Chuva de mísseis',i:'missil',d:'Oito mísseis que perseguem quem você estiver vendo'}}
