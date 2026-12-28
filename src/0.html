@@ -81,6 +81,8 @@ svg.i{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @media(max-height:480px) and (min-width:761px){#classes button svg{display:none}#classes button{font-size:12.5px;padding:2px 0}#picks button{font-size:14px;gap:4px;padding-right:4px}#picks button img{width:36px}#ficha h2 small{font-size:13px}#ficha ul{gap:3px;margin-top:2px}#ficha li{line-height:1.15}}
 @media(max-width:380px){#classes{gap:4px}#classes button{font-size:12px;gap:2px;padding:2px 0}#classes svg{width:13px;height:13px}}
 @media(max-height:480px) and (min-width:560px) and (max-width:760px){.base>div{grid-template-columns:172px minmax(0,1fr) auto;align-items:start}#classes span{display:none}#classes button svg{width:20px;height:20px}#picks{grid-template-columns:minmax(0,1fr)}#menu #vai{width:262px}#vai select{font-size:14px}#ficha h2 small{display:none}#ficha ul{gap:3px;margin-top:2px}#ficha li{font-size:12.5px;line-height:1.12}}
+@media (min-height:481px),(min-width:761px){#picks.tres{grid-template-columns:repeat(3,minmax(0,1fr))}#picks.tres button{font-size:15px;gap:4px;padding:4px 6px 4px 4px}#picks.tres img{width:36px}}
+@media(max-height:480px) and (min-width:761px){#picks.tres img{display:none}#picks.tres button{justify-content:center;min-height:44px;padding:4px}}
 #mapa{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:112px;height:121px;border-radius:10px;border:2px solid #04201c}
 #ouro{position:absolute;left:max(10px,env(safe-area-inset-left));top:138px;font:400 22px/1 var(--dis);color:var(--mel)}
 #feed{position:absolute;right:max(8px,env(safe-area-inset-right));top:62px;display:grid;gap:3px;justify-items:end;font-weight:700;font-size:14px}
@@ -139,7 +141,7 @@ body:not(.touch) #ctl .t{display:none}.touch .sk kbd{display:none}
 .ln{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:520px;font-weight:700}
 input[type=range]{accent-color:var(--mel);width:180px;height:44px}
 #fps{position:fixed;right:max(60px,calc(env(safe-area-inset-right) + 60px));top:max(10px,env(safe-area-inset-top));font-weight:700;font-size:14px;pointer-events:none}#opc .ln select{width:180px}
-#aju{display:grid;gap:14px 40px}@media(max-height:480px){#aju{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}#opc .ln input[type=range],#opc .ln select{width:150px}}
+#lcod .cx{display:flex;gap:8px}#lcod input{width:150px;min-height:44px;padding:0 12px;font:inherit;color:#06231f;background:#fff;border:0;border-radius:8px}#lcod .bt{min-height:44px;padding:0 14px;font-size:17px}#codr:empty{display:none}#codr{font-weight:700;color:var(--mel)}#aju{display:grid;gap:14px 40px}@media(max-height:480px){#aju{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}#opc .ln input[type=range],#opc .ln select{width:150px}}
 #teclas{color:var(--dim);max-width:620px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:4px 6px;text-align:right;font-weight:700}th{color:var(--dim);font-weight:500;font-size:14px}td:first-child,th:first-child{text-align:left}td img{width:28px;height:28px;vertical-align:middle;margin-right:6px}
@@ -224,7 +226,9 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
   <label class="ln">Gráfico <select id="ograf"></select></label>
   <div class="ln">Mostrar quadros por segundo <div class="sg" id="ofps"><button data-v="1">Sim</button><button data-v="0">Não</button></div></div>
   <label class="ln">Volume dos sons <input type="range" id="vsom" min="0" max="1" step="0.05"></label>
-  <label class="ln">Volume da música <input type="range" id="vmus" min="0" max="1" step="0.05"></label></div>
+  <label class="ln">Volume da música <input type="range" id="vmus" min="0" max="1" step="0.05"></label>
+  <form class="ln" id="lcod"><label for="cod">Código secreto</label><span class="cx"><input id="cod" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Digite aqui"><button class="bt sec">Usar</button></span></form></div>
+  <p id="codr" role="status"></p>
   <div class="row"><button class="bt" id="volta">Continuar</button><button class="bt sec" id="cheia">Tela cheia</button><button class="bt sec" id="sair">Sair da partida</button></div>
   <p id="teclas"></p>
   <p class="ver" data-v="Rush no Mid, versão "></p>
@@ -246,6 +250,7 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
   <p>As versões alteradas dos modelos CC BY-SA continuam sob a mesma licença de cada original.</p>
   <p>As animações, os robôs e o dragão da ilha são de <b>Quaternius</b>, em domínio público (CC0 1.0). Valeu, Quaternius!</p>
   <ul><li>Animações dos seis campeões: <a href="https://opengameart.org/content/lowpoly-rpg-characters" target="_blank" rel="noopener">LowPoly RPG Characters</a></li><li>MK-80 e G-30RGE: <a href="https://opengameart.org/content/animated-mech-pack" target="_blank" rel="noopener">Animated Mech Pack</a></li><li>Dragão da ilha: <a href="https://opengameart.org/content/lowpoly-animated-monsters" target="_blank" rel="noopener">LowPoly Animated Monsters</a></li><li>Apoie o criador: <a href="https://www.patreon.com/quaternius" target="_blank" rel="noopener">patreon.com/quaternius</a></li></ul>
+  <p>O Mecha Supremo foi modelado do zero para este jogo e usa as mesmas animações dos campeões humanoides.</p>
   <p>Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.</p>
   <h3>Modelos das armas</h3>
   <p>As armas são de artistas do OpenGameArt. Reduzimos os modelos e as texturas para rodar no celular, mudamos a cor da sniper e pusemos a luneta da M4.</p>

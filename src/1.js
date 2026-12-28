@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='4.0.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='4.1.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
@@ -30,7 +30,7 @@ const BRANCAS={
   frigideira:{n:'Frigideira',dano:52,rpm:92,melee:2.4,vel:1.1,g:'frigideira',jeito:'cima',vg:4,p:[.21,-.22,-.42,.7,.08,-.1],d:'Faz tóin e deixa a pessoa tonta'}
 };
 for(const k in BRANCAS)Object.assign(BRANCAS[k],{k,slot:3});
-const BRANCA_DE={brutus:'espada',lyra:'facao',orin:'cajado',nihil:'foice',kenzo:'bastao',vesper:'adagas',mike:'martelo',george:'serra'};
+const BRANCA_DE={brutus:'espada',lyra:'facao',orin:'cajado',nihil:'foice',kenzo:'bastao',vesper:'adagas',mike:'martelo',george:'serra',supremo:'katana'};
 const COURACA=50; // armadura da couraça
 const ITENS={
   couraca:{n:'Couraça',preco:650,d:COURACA+' de armadura',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'},
@@ -115,6 +115,11 @@ const CAMPEOES={
     x:{n:'Chuva de mísseis',i:'missil',d:'Oito mísseis que perseguem quem você estiver vendo'}}
 };
 const CH=Object.keys(CAMPEOES);
+// fica fora de CH: bots, sorteios e o Meu herói não usam. Só aparece no menu com o código (ver liberaSupremo). forca multiplica o dano
+CAMPEOES.supremo={n:'Supremo',papel:'secreto',hp:420,vel:1.1,h:1.93,cr:.2,r:.4,robo:1,forca:1.5,pele:0x2456b8,
+  q:{n:'Rasante',cd:4,i:'jato',d:'Avança e corta quem estiver no caminho'},
+  e:{n:'Escudo V',cd:8,i:'casca',d:'120 de escudo e empurra quem chegar'},
+  x:{n:'Raio Supremo',i:'sol',d:'Raio do peito que atravessa todos'}};
 const alt=c=>c.sapo>0?.5:c.caido?.72:CAMPEOES[c.k].h;
 const ELOS=['Ferro','Bronze','Prata','Ouro','Platina','Esmeralda','Diamante','Mestre','Desafiante'];
 const NICKS=['Dona Neide','Juninho do Lag','Zé AFK','Vovó do Rush','Ping 999','Smurf Confesso','Tia do Zap','Kleber Carregado','Mid ou Feed','Sogra Gamer','Primo do Pro','Cláudio Tilt','Mouse de Bolinha','Só Mais Uma','Camper da Moita','Rei do Loot','Zona Leste','Paraquedas Furado','Bala Perdida','Tio do Lan House','Dedo Nervoso'];

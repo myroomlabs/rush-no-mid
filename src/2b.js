@@ -19,7 +19,7 @@ const AC_={
 };
 // ===================== modelos com esqueleto =====================
 // cabeça de cada modelo: [altura do centro, z, raio], para chapéus e óculos
-const CABECA={brutus:[1.62,-.08,.22],lyra:[1.69,-.07,.155],orin:[1.66,-.04,.2],nihil:[1.72,-.07,.15],kenzo:[1.73,-.1,.2],vesper:[1.69,-.04,.135],mike:[1.88,-.06,.2],george:[1.98,-.02,.17]};
+const CABECA={brutus:[1.62,-.08,.22],lyra:[1.69,-.07,.155],orin:[1.66,-.04,.2],nihil:[1.72,-.07,.15],kenzo:[1.73,-.1,.2],vesper:[1.69,-.04,.135],mike:[1.88,-.06,.2],george:[1.98,-.02,.17],supremo:[1.95,-.04,.12]};
 // quanto os olhos ficam abaixo do centro da cabeça, para os óculos
 const DESCE={lyra:.055,vesper:.065,kenzo:.03,orin:.03};
 const MOD={},V1=V(1,1,1);
@@ -70,6 +70,7 @@ const SKINS={
   kenzo:[{n:'Ogro lutador'},{n:'Dragão Azul',c:{H:.6,s:1.3,p:1},a:[['palha']],pele:0x2f5f9a},{n:'Sensei Praiano',c:{h:.42,s:1.1,l:1.1,p:1},a:[['escuros'],['palha']],pele:0x3f8a7a},{n:'Punho de Fogo',c:{H:.02,s:1.7,p:1},a:[['moicano','#ff7a1f']],pele:0xb03a1a},{n:'Monge da Neve',nv:3,c:{s:.2,l:1.6,p:1},a:[['palha'],['capa','#c8d8e4']],pele:0xc9d4da},{n:'Imperador do Raio',nv:6,c:{H:.14,s0:.7,l:1.45,p:1,e:.75},a:[['coroa'],['asas','#ffe04a']],pele:0xf2cc33}],
   vesper:[{n:'Caçadora'},{n:'Agente',c:{s:0,l:1.1,p:1},a:[['escuros'],['fone','#22262a']],pele:0x3a3a40},{n:'Veneno',c:{H:.32,s:.9,l:1.3,p:1},a:[['capa','#163a1c']],pele:0x2f7a35},{n:'Neon',c:{H:.83,s:1.1,l:1.7,p:1},a:[['asas','#35e0ff']],pele:0xb03fc8},{n:'Corvo',nv:3,c:{H:.6,s:.35,l:.6},a:[['asas','#1c2230']],pele:0x2a3040},{n:'Fantasma',nv:6,c:{H:.47,s0:.5,l:2.1,e:.85},a:[['chifre'],['capa','#bffff0']],pele:0x8af5dc}],
   mike:[{n:'Guarda-costas'},{n:'Camuflado',c:{H:.24,s:.9,l:.8},a:[['bone','#4a5a2a']],pele:0x5a6a35},{n:'Resgate',c:{H:.04,s0:.5,l:1.05},a:[['jato']],pele:0xd85a2a},{n:'Noturno',c:{H:.62,s:.6,l:.42},a:[['cartola','#14181c']],pele:0x2a3350},{n:'Obra Pesada',nv:3,c:{H:.13,s0:.6,l:1.1},a:[['bone','#e8b52e'],['jato']],pele:0xe0a92a},{n:'Núcleo Vivo',nv:6,c:{H:.4,s0:.6,l:1.2,e:.8},a:[['coroa'],['jato']],pele:0x3fe08a}],
+  supremo:[{n:'Azul Supremo'},{n:'Rubro',c:{H:.985,s0:.12,p:1},pele:0xb51f2b},{n:'Preto e Ouro',c:{s:.12,l:.45,p:1},pele:0x23262b},{n:'Esmeralda',c:{H:.41,p:1},pele:0x1f9a5c},{n:'Ametista',c:{H:.77,p:1},pele:0x7a35c0}],
   george:[{n:'Batedor'},{n:'Deserto',c:{H:.1,s:1.4,l:1.25},a:[['palha']],pele:0xc2a05a},{n:'Ártico',c:{s:.12,l:1.75},a:[['fone','#2f7fe0']],pele:0xd8e0e4},{n:'Protótipo X',c:{H:.75,s0:.35,l:.8},a:[['asas','#ff7a1f']],pele:0x5f3fa0},{n:'Patrulha Rodoviária',nv:3,c:{H:.62,s0:.35,l:.9},a:[['bone','#1f3f7a'],['escuros']],pele:0x3a5a9a},{n:'Supernova',nv:6,c:{H:.9,s0:.6,l:1.3,e:.8},a:[['asas','#ff5fc8'],['chifre']],pele:0xf04fa8}]
 };
 // ---------- personagem criado pelo jogador ----------
@@ -118,7 +119,7 @@ function anima(g,e){
 }
 // resolve os dois braços segurando a arma (IK de duas juntas), uma vez por modelo
 // quem tem ombro largo segura a arma mais baixo, para não tapar o rosto
-const BAIXA={brutus:.2,kenzo:.17,orin:.12,nihil:.05,lyra:.04,vesper:.04};
+const BAIXA={brutus:.2,kenzo:.17,orin:.12,nihil:.05,lyra:.04,vesper:.04,supremo:.1};
 function preparaMira(M){const bx=BAIXA[M.k]||0;
   M.mira={};const g=new THREE.Group(),os=ossosDe(M,g),mv=i=>os[i].getWorldPosition(V()),q0=()=>{const f=quadroDe(M.clips.idle,0,1);for(let i=0;i<M.nb;i++){mistura(f,M.nb,i,1);os[i].position.set(PO[0],PO[1],PO[2]);os[i].quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize()}g.updateMatrixWorld(true)};
   const ponta=l=>M.mao[l][1].clone().applyMatrix4(os[M.mao[l][0]].matrixWorld),gira=(i,de,para)=>{const w=os[i].getWorldQuaternion(new THREE.Quaternion()),p=os[i].parent.getWorldQuaternion(new THREE.Quaternion()).invert();w.premultiply(new THREE.Quaternion().setFromUnitVectors(de.normalize(),para.normalize()));os[i].quaternion.copy(p.multiply(w));g.updateMatrixWorld(true)};
