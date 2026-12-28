@@ -164,13 +164,28 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
 #dica{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));width:min(520px,calc(100vw - 270px));background:#06231fe0;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#dica b{display:block;font-size:19px;line-height:1.15}#dica small{color:var(--mel);font-weight:700}#dica.ok b{color:var(--mel)}#dica .bt{font-size:16px;min-height:44px;padding:6px 14px;flex:none}@media(max-width:620px){#dica{width:auto;left:12px;right:12px;transform:none;top:150px}}
 @keyframes pisca{50%{box-shadow:0 0 0 8px #ffcb2e80;border-color:#ffcb2e}}.pisca{animation:pisca .8s infinite;overflow:visible!important}
 #sobre{background:#06231f}#sobre ul{margin:0}#sobre>div{display:grid;gap:10px;max-width:640px}#sobre h2{font-size:clamp(36px,9vw,56px)}#sobre h3{font-size:20px;margin-top:6px}#sobre a{color:var(--mel)}#sobre ul{padding-left:20px;display:grid;gap:8px}
+/* loja de skins: o canvas 3D aparece por trás da vitrine */
+#bloja b{color:var(--mel);font-weight:700;margin-left:4px}#bloja i{font-style:normal}@media(max-width:480px){#bloja i{display:none}#lks{gap:0 9px;padding:0 16px}#lks .lk{font-size:16px;padding:0 3px}}@media(max-width:374px){#lks{gap:0 4px;padding:0 12px}#lks .lk{font-size:15px}}
+#lsk{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,38%) minmax(0,1fr)/minmax(0,1fr);pointer-events:none}#lsk>*{pointer-events:auto}
+#lsk header{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}#lsk h2{font-size:clamp(24px,6.6vw,38px);flex:1}#lsk header p{font-weight:700;white-space:nowrap}#lcash{font:400 25px/1 var(--dis);color:var(--mel)}#lsk header .bt{min-height:44px;font-size:20px;padding:8px 18px}
+#lvit{display:flex;flex-direction:column}#lpal{flex:1;min-height:0;touch-action:none;cursor:grab}#lpal:active{cursor:grabbing}
+#linf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 12px}#linf h3{font-size:25px}#linf p{color:var(--dim);font-size:15px;min-height:20px;margin-top:3px}#lbot{min-height:50px;font-size:20px;padding:8px 18px;flex:none}#lbot:disabled{background:#1a5a4e;color:var(--dim)}
+#lrol{background:var(--mata);border-radius:18px 18px 0 0;overflow:auto;touch-action:pan-y;padding:10px 16px max(16px,env(safe-area-inset-bottom));display:grid;grid-auto-rows:max-content;gap:10px;align-content:start}
+#labas{display:flex;gap:5px}#labas button{flex:1 1 auto;min-height:44px;padding:0 8px;border-radius:10px;background:#0f4038;color:var(--dim);font-weight:700;white-space:nowrap}#labas button[aria-selected=true]{background:var(--claro);color:#0b2b26}
+#larm{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;margin:0 -16px;padding:0 16px 4px;scrollbar-width:thin;scrollbar-color:#2c7567 transparent}#larm button{flex:none;width:104px;display:grid;justify-items:center;border-radius:10px;padding:5px 4px;background:#145146;color:var(--dim);font-weight:700;font-size:15px;line-height:1.2}#larm img{width:94px;height:33px;object-fit:contain}#larm button[aria-pressed=true]{background:var(--mel);color:#24200a}
+#lgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}#lgr button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;text-align:left;padding:7px 9px;border-radius:12px;background:#0f4038;border:3px solid transparent}#lgr button[aria-pressed=true]{border-color:var(--mel)}
+#lgr img{grid-column:1/-1;width:100%;height:56px;object-fit:contain;border-radius:8px;background:radial-gradient(color-mix(in srgb,var(--r) 55%,#0b3a33),#0b2f2a)}#lgr b{grid-column:1/-1;font-size:17px;line-height:1.2;margin-top:4px}#lgr span{font-size:14px;color:var(--r);font-weight:700}#lgr em{font-style:normal;font-size:14px;font-weight:700}
+#lvaz:empty{display:none}#lcom{color:var(--dim);font-size:15px;max-width:640px}
+@media(orientation:landscape){#lsk{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.05fr)}#lsk header{grid-column:1/-1}#lrol{border-radius:18px 0 0 0;padding-right:max(16px,env(safe-area-inset-right))}#linf{padding-left:max(16px,env(safe-area-inset-left))}}
+@media(min-width:1100px) and (min-height:600px){#larm{flex-wrap:wrap}#lgr{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#lgr img{height:72px}#linf{padding:10px 32px 32px}#linf h3{font-size:38px}#linf p{font-size:17px}#lsk header{padding:18px 32px 14px}}
+@media(max-height:480px){#lsk header{padding-block:6px 4px}#lsk h2{font-size:26px}#linf h3{font-size:21px}#linf{padding-bottom:10px}#lbot{min-height:44px;font-size:18px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas><canvas id="o"></canvas>
 
 <div id="menu" hidden>
-  <div><h1>Rush<br> no Mid</h1><p class="elo sh" id="elo"></p><span class="ver" id="verm" data-v="Versão "></span><div id="lks"><button class="lk sh" id="bmis">Missões</button><button class="lk sh" id="btre">Treino</button><button class="lk sh" id="bajuste">Ajustes</button><button class="lk sh" id="bsobre">Sobre</button></div></div>
+  <div><h1>Rush<br> no Mid</h1><p class="elo sh" id="elo"></p><span class="ver" id="verm" data-v="Versão "></span><div id="lks"><button class="lk sh" id="bloja"></button><button class="lk sh" id="bmis">Missões</button><button class="lk sh" id="btre">Treino</button><button class="lk sh" id="bajuste">Ajustes</button><button class="lk sh" id="bsobre">Sobre</button></div></div>
   <div class="base"><div>
     <div id="esc"><div id="classes" role="tablist" aria-label="Classe"></div><div id="picks" role="radiogroup" aria-label="Campeão"></div></div>
     <div class="fh"><div id="ficha"></div><button class="bt sec" id="muda">Skins</button></div>
@@ -241,6 +256,16 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
   <h3>Nível dos campeões</h3><ul class="ml du" id="mic"></ul>
 </div></div>
 
+<div id="lsk" hidden>
+  <header><h2>Loja de skins</h2><p><b id="lcash"></b> de cash</p><button class="bt" id="lsai">Voltar</button></header>
+  <section id="lvit"><div id="lpal" aria-hidden="true"></div><div id="linf"><div><h3 id="lnome"></h3><p id="ldet"></p></div><button class="bt" id="lbot"></button></div></section>
+  <section id="lrol">
+    <div id="labas" role="tablist" aria-label="Tipo de arma"><button role="tab" data-b="fogo">Armas de fogo</button><button role="tab" data-b="branca">Armas brancas</button><button role="tab" data-b="col">Coleção (<span id="lcn">0</span>)</button></div>
+    <div id="larm"></div><p id="lvaz"></p><div id="lgr"></div>
+    <p id="lcom">Cash só se ganha jogando: 30 por partida, 4 por abate, 60 por vitória, 50 por missão do dia e 100 a cada nível de campeão. Skin muda só o visual da arma.</p>
+  </section>
+</div>
+
 <div class="pn" id="sobre" hidden><div>
   <div class="cab"><h2>Sobre</h2><button class="bt" id="fsobre">Voltar</button></div>
   <p>Rush no Mid mistura tiro tático com campeões e habilidades. <span class="ver" data-v="Versão "></span>.</p>
@@ -266,7 +291,7 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
 </div></div>
 
 <div class="pn" id="fim" hidden><div>
-  <div class="cab"><div><h2 id="ft"></h2><p id="fs" style="font-size:19px;font-weight:700"></p></div><div class="row"><button class="bt" id="denovo">Jogar de novo</button><button class="bt sec" id="trocar">Trocar campeão</button></div></div>
+  <div class="cab"><div><h2 id="ft"></h2><p id="fs" style="font-size:19px;font-weight:700"></p><p id="fc" style="font-size:19px;font-weight:700;color:var(--mel)"></p></div><div class="row"><button class="bt" id="denovo">Jogar de novo</button><button class="bt sec" id="trocar">Trocar campeão</button></div></div>
   <div class="tb" id="placar"></div>
 </div></div>
 

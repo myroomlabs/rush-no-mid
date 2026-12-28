@@ -3,7 +3,7 @@ if(!CFG.xp||typeof CFG.xp!=='object')CFG.xp={};
 const xpDo=n=>50*n*(n-1),nivelDe=x=>{let n=1;while(x>=xpDo(n+1))n++;return n},nivelC=k=>nivelDe(CFG.xp[k]||0); // total de XP para chegar no nível n
 const skinLivre=(k,i)=>!((SKINS[k]||[])[i]||{}).nv||nivelC(k)>=SKINS[k][i].nv;
 for(const k in CFG.skin)if(SKINS[k]&&!skinLivre(k,CFG.skin[k]))CFG.skin[k]=0;
-function ganhaXP(q){const k=CFG.champ,a=nivelC(k);CFG.xp[k]=(CFG.xp[k]||0)+Math.round(q);const b=nivelC(k);salva();return b>a?b:0}
+function ganhaXP(q){const k=CFG.champ,a=nivelC(k);CFG.xp[k]=(CFG.xp[k]||0)+Math.round(q);const b=nivelC(k);if(b>a){const c=(b-a)*CASH.nivel;CFG.cash+=c;S.cashN=(S.cashN||0)+c}salva();return b>a?b:0}
 // ev: o que conta; f: filtro opcional sobre os detalhes do evento
 const MISSOES=[
   {t:'Faça 15 abates em qualquer modo',n:15,ev:'abate',xp:80},{t:'Acerte 5 abates na cabeça',n:5,ev:'abate',f:d=>d.cab,xp:90},{t:'Use habilidades 20 vezes',n:20,ev:'hab',xp:60},
@@ -16,10 +16,10 @@ const hoje=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)
 function missoes(){const h=hoje();if(!CFG.mis||CFG.mis.dia!==h||!CFG.mis.l){const r=rng(h),l=[];while(l.length<3){const i=floor(r()*MISSOES.length);if(!l.some(j=>j===i||MISSOES[j].ev===MISSOES[i].ev&&MISSOES[i].ev!=='abate'))l.push(i)}CFG.mis={dia:h,l,p:[0,0,0]};salva()}return CFG.mis}
 function conta(ev,d={}){
   if(HEADLESS||S.modo==='treino')return;const m=missoes();d.modo=S.modo;d.k=EU.k;let mudou=0;
-  m.l.forEach((i,j)=>{const q=MISSOES[i];if(!q||q.ev!==ev||m.p[j]>=q.n||q.f&&!q.f(d))return;m.p[j]++;mudou=1;if(m.p[j]>=q.n){const n=ganhaXP(q.xp);S.xpM=(S.xpM||0)+q.xp;some('feed',`<span class="m">Missão cumprida: ${q.t}. +${q.xp} XP${n?`. Nível ${n}!`:''}</span>`,'eu',6000);SOM.ouro()}});if(mudou)salva()}
+  m.l.forEach((i,j)=>{const q=MISSOES[i];if(!q||q.ev!==ev||m.p[j]>=q.n||q.f&&!q.f(d))return;m.p[j]++;mudou=1;if(m.p[j]>=q.n){const n=ganhaXP(q.xp);S.xpM=(S.xpM||0)+q.xp;S.cashM=(S.cashM||0)+CASH.missao;ganhaCash(CASH.missao);some('feed',`<span class="m">Missão cumprida: ${q.t}. +${q.xp} XP e ${CASH.missao} de cash${n?`. Nível ${n}! +${CASH.nivel} de cash`:''}</span>`,'eu',6000);SOM.ouro()}});if(mudou)salva()}
 const barra=(v,n)=>`<i class="br"><i style="transform:scaleX(${clamp(v/n,0,1).toFixed(3)})"></i></i>`;
 function pintaMissoes(){const m=missoes(),nm=k=>CAMPEOES[k].c||CAMPEOES[k].n;
-  $('mil').innerHTML=m.l.map((i,j)=>{const q=MISSOES[i],ok=m.p[j]>=q.n;return`<li class="${ok?'ok':''}"><div><b>${q.t}</b><span>${ok?'Feita':m.p[j]+' de '+q.n}, vale ${q.xp} XP</span></div>${barra(m.p[j],q.n)}</li>`}).join('');
+  $('mil').innerHTML=m.l.map((i,j)=>{const q=MISSOES[i],ok=m.p[j]>=q.n;return`<li class="${ok?'ok':''}"><div><b>${q.t}</b><span>${ok?'Feita':m.p[j]+' de '+q.n}, vale ${q.xp} XP e ${CASH.missao} de cash</span></div>${barra(m.p[j],q.n)}</li>`}).join('');
   $('mic').innerHTML=[...CH,...(temSupremo()?['supremo']:[]),'meu'].map(k=>{const x=CFG.xp[k]||0,n=nivelDe(x),px=(SKINS[k]||[]).find(s=>s.nv>n);return`<li><img src="${foto(k,CFG.skin[k])}" alt=""><div><b>${esc(nm(k))}, nível ${n}</b><span>${px?`${px.n} no nível ${px.nv}`:k==='meu'?'Feito por você':'Todas as skins liberadas'}</span>${barra(x-xpDo(n),xpDo(n+1)-xpDo(n))}</div></li>`}).join('')}
 
 // ===================== treino: a primeira partida, guiada =====================
