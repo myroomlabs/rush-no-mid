@@ -86,7 +86,7 @@ function pegaAuto(c,i){
   else if(i.t==='cura'){const n=i.mun||1,q=min(n,KITS-c.kits);if(q<=0)return;c.kits+=q;if(c===EU&&!CFG.viuKit){CFG.viuKit=1;salva();aviso('',`Kit guardado na mochila. ${TOQUE?'Toque na cruz verde':'Aperte H'} para se curar`,3.5)}if(q<n){i.mun=n-q;if(c===EU){SOM.ouro();some('feed','<span class="a">Mochila cheia</span>','eu',2200)}return}}
   else if(i.t==='ace'){if(c.ace[i.k])return;c.ace[i.k]=1}
   else if(i.t==='gran'){if(c.gran[i.k])return;c.gran[i.k]=1}
-  else if(i.k==='couraca'){if(c.arm>45)return;c.arm=80;c.itens.couraca=1}
+  else if(i.k==='couraca'){if(c.arm>30)return;c.arm=COURACA;c.itens.couraca=1}
   else{if(c.itens[i.k])return;c.itens[i.k]=1}
   tiraLoot(i);if(c===EU){SOM.ouro();some('feed',`<span class="a">${nomeDe(i)}</span>`,'eu',2200)}
 }
@@ -94,7 +94,7 @@ function pegaAuto(c,i){
 function usaKit(c){if(S.modo!=='br'||S.fase!=='vivo'||!c.vivo||c.queda||inerte(c))return false;if(c.kitT>0){c.kitT=0;return false}
   if(!c.kits||c.hp>=c.mx-4){if(c===EU){SOM.seco();aviso('',c.kits?'Sua vida já está cheia':'Mochila sem kit de vida',1.4)}return false}
   c.kitT=CURA_T;c.mira=false;c.rec=0;ruido(c===EU?0:c,.3,.3,1800,2,'bandpass',900);return true}
-function kitsUp(dt){for(const c of Cs)if(c.kitT>0){if(!c.vivo||c.caido){c.kitT=0;continue}c.kitT-=dt;if(R()<.15)po(c.x,c.y+1,c.z,1,0x5dff9a,1,.1,.5,-1);if(c.kitT<=0){c.kitT=0;c.kits--;c.hp=min(c.mx,c.hp+40);c.cura=(c.cura||0)+50;anel(c.x,c.y+.1,c.z,0x5dff9a,1.6);if(c===EU){SOM.ouro();HUD.verde=.5}}}}
+function kitsUp(dt){for(const c of Cs)if(c.kitT>0){if(!c.vivo||c.caido){c.kitT=0;continue}c.kitT-=dt;if(R()<.15)po(c.x,c.y+1,c.z,1,0x5dff9a,1,.1,.5,-1);if(c.kitT<=0){c.kitT=0;c.kits--;c.hp=min(c.mx,c.hp+40*rendeCura(c));c.cura=(c.cura||0)+50;anel(c.x,c.y+.1,c.z,0x5dff9a,1.6);if(c===EU){SOM.ouro();HUD.verde=.5}}}}
 function pegaArma(c,i){const s=ARMAS[i.k].slot===1?'prim':'sec',v=c[s];if(v)poeLoot('arma',v,c.x,c.z,c.mun[v],c.y,c.res[v],c.rar[v]).ok=S.agora+1.5;tiraLoot(i);c[s]=i.k;c.rar[i.k]=i.rar;if(v===i.k)c.rec=0;c.res[i.k]=i.res==null?RESV[i.k]:i.res;c.mun[i.k]=i.mun==null?penteDe(c,i.k):i.mun;if(s==='prim'||!c.prim){c.arma='';troca(c,i.k)}else if(c.arma===v)troca(c,i.k);if(c===EU){SOM.rec(0);if(i.rar===2)SOM.rodada();some('feed',`<span style="color:${CSRARO[i.rar]}">${nomeDe(i)}</span>`,'eu',2200)}if(!c.arma)c.arma=c.prim||c.sec||'peixeira'}
 // arma no chão que a pessoa pode trocar pela dela
 function lootTroca(c){let m=null,d=1.9;for(const i of S.loot||[]){if(i.fim||i.trava||i.t!=='arma'||S.agora<i.ok-1.2)continue;const q=hypot(i.x-c.x,i.z-c.z),s=ARMAS[i.k].slot===1?'prim':'sec';if(q<d&&abs(i.y-c.y)<1.4&&c[s]&&(c[s]!==i.k||i.rar!==(c.rar[i.k]||0))){d=q;m=i}}return m}
@@ -117,7 +117,7 @@ function caixasUp(dt){const Z=S.zona;if(!S.balao||S.balao.t>S.balao.T)S.tc-=dt;i
 function morreBR(t,src){t.lugar=0;if(S.eq>1&&!Cs.some(a=>a.time===t.time&&a.vivo&&!a.caido))for(const a of Cs)if(a.time===t.time&&a.vivo&&a.caido)a.hp=-1; // sem ninguém de pé o time todo sai
   if(!Cs.some(a=>a.time===t.time&&a.vivo)){const l=equipes()+1;for(const a of Cs)if(a.time===t.time)a.lugar=l}
 t.volta=1e9;t.algoz=src&&src!==t&&src.k&&!src.monstro?src:null;const p=(a,k,m)=>{const [x,z]=celLivre(floor(t.x/C),floor(t.z/C),1);const y=t.y>1.6;poeLoot(a,k,!y&&hypot(x-t.x,z-t.z)<5?x:t.x+(y?rnd(-.6,.6):0),!y&&hypot(x-t.x,z-t.z)<5?z:t.z+(y?rnd(-.6,.6):0),m,t.y,a==='arma'?t.res[k]:null,a==='arma'?t.rar[k]:0)};
-  if(t.prim)p('arma',t.prim);if(t.sec)p('arma',t.sec);if(t.kits)p('cura','cura',t.kits);else if(R()<.4)p('cura','cura');if(R()<.7)p('muni','muni');for(const g in t.gran)if(R()<.5)p('gran',g);for(const g in t.ace)if(R()<.5)p('ace',g);if(t.arm>25)p('item','couraca');
+  if(t.prim)p('arma',t.prim);if(t.sec)p('arma',t.sec);if(t.kits)p('cura','cura',t.kits);else if(R()<.4)p('cura','cura');if(R()<.7)p('muni','muni');for(const g in t.gran)if(R()<.5)p('gran',g);for(const g in t.ace)if(R()<.5)p('ace',g);if(t.arm>15)p('item','couraca');
   if(src===EU&&t!==EU)EU.cura=(EU.cura||0)+20;const n=vivos();if(S.eq===1&&(n===10||n===5||n===3))aviso(`Restam ${n}`,'',1.8);else if(S.eq>1&&t.lugar&&equipes()<4&&equipes()>1)aviso(`Restam ${equipes()} times`,'',1.8)}
 
 // ---------- bots na ilha ----------
@@ -136,7 +136,7 @@ function pensaBR(c){
   if(b.caixa){const q=b.caixa;if(q.fim>1||q.fim&&dist(c,q)<4||foraZona(q,alvoZ))b.caixa=null;else{para(q.x+rnd(-1,1),q.z+rnd(-1,1),'caixa',10);return}}
   // 2: o que vale a pena pegar por perto
   let m=null,mp=0;const semArma=!c.prim;for(const i of S.loot){if(i.fim||i.trava||foraZona(i,alvoZ)&&(Z.n||Z.t<15))continue;const d=dist(c,i);if(d>(semArma?75:34))continue;
-    let v=i.t==='arma'?(quer(c,i)?(semArma?60:14)+valeArma(i.k,i.rar)*5:0):i.t==='cura'?(c.kits<3?(c.hp<c.mx*.8?40:16)-c.kits*4:0):i.t==='muni'?([c.prim,c.sec].some(a=>a&&(c.res[a]||0)<RESV[a]*.7)?24:0):i.t==='ace'?(c.ace[i.k]?0:13):i.t==='gran'?(c.gran[i.k]?0:9):i.k==='couraca'?(c.arm>45?0:26):c.itens[i.k]?0:12;
+    let v=i.t==='arma'?(quer(c,i)?(semArma?60:14)+valeArma(i.k,i.rar)*5:0):i.t==='cura'?(c.kits<3?(c.hp<c.mx*.8?40:16)-c.kits*4:0):i.t==='muni'?([c.prim,c.sec].some(a=>a&&(c.res[a]||0)<RESV[a]*.7)?24:0):i.t==='ace'?(c.ace[i.k]?0:13):i.t==='gran'?(c.gran[i.k]?0:9):i.k==='couraca'?(c.arm>30?0:26):c.itens[i.k]?0:12;
     if(b.evita===i)v=0;v/=8+d+(abs(i.y-c.y)>1.6?8:0);if(v>mp){mp=v;m=i}}
   if(m&&mp>.32){if(b.obj&&b.obj.i===m)b.evita=m;para(m.x,m.z,'loot',14);b.obj.i=m;b.obj.y=m.y;return}
   if(vaiChefe(c))return void(b.pensa=.1);

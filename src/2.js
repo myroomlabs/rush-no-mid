@@ -36,7 +36,7 @@ const matDor=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xff5030,
 const matSome=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.28,depthWrite:false});
 const bas=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
 const brilho=(c,op=1)=>bas(c,{transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
-const casco=(c,o={})=>{const m=bas(c,Object.assign({side:THREE.BackSide},o));m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.026;')};return m};
+const casco=(c,o={})=>{const m=bas(c,Object.assign({side:THREE.BackSide},o));m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.022;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 fundo=projectionMatrix*(mvPosition-vec4(0.,0.,.16,0.));gl_Position.z=fundo.z/fundo.w*gl_Position.w;')};return m};
 const CASCO=[casco(0x1f8fff),casco(0xff3a1c)],VISTO=casco(0xffcb2e,{depthTest:false,depthWrite:false,transparent:true,opacity:.85});
 
 function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}

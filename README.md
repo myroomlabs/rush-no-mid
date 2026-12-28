@@ -53,7 +53,12 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 ## Versões
 
+- **4.0.0:** os campeões ficam separados por classe no menu (Tanque, Atirador, Mago, Assassino, Suporte, Mecha e Meu herói). A classe Mecha, dos dois robôs, não sangra, não queima e não vira sapo, e toda cura rende 40% menos nela. Para incluir um campeão, basta pôr a chave dele em `CLASSES`, em `src/1.js`. Armas, acessórios, itens, granadas e raridades do Battle Royale foram nivelados: automáticas e tiros na cabeça mais fracos, couraça de 50, sniper que só derruba com um tiro se acertar a cabeça. `testes/equilibrio-armas.js` mede cada opção contra a AK. Também entraram seis campeões com modelos novos em estilo LoL (orc, elfa, anão, sacerdote, ogro e caçadora), texturas de até 1024 pixels e contorno do time só na silhueta. Os modelos passam por `ferramentas/campeoes_extrai.py` e `campeoes_monta.py`, que usam o Blender pelo pacote `bpy`.
 - **3.1.0:** cada campeão tem a sua arma branca, com efeito próprio, e o Meu herói escolhe a dele. Mapa Selva Grande, com casas para sniper, torres e tropinhas no mata-mata em equipe. No menu dá para escolher quantos bots jogam (de 1 x 1 a 10 x 10) e o lado, CT ou T.
 - **3.0.0:** o Battle Royale sai do beta, com armas comuns, raras e lendárias, mochila de kits, dragão e entrada de balão. Acessórios de arma na loja, M4 automática e com red dot, e no PC segurar o botão esquerdo levanta o red dot e atira no automático. Corrige o personagem que ficava parado no lugar do pouso.
 - **2.0.1-beta:** Battle Royale contra bots, gráfico leve, médio e alto, treino guiado, missões, nível por campeão, mapas novos, sons gravados e música.
 - **1.2:** guardada em `versoes/rush-no-mid-1.2.html`.
+
+## Licenças
+
+A licença MIT do arquivo `LICENSE` vale para o código. Os modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.

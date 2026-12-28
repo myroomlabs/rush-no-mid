@@ -4,12 +4,24 @@ As obras CC BY exigem este crédito. Mantenha a lista aqui e na tela Sobre do jo
 
 ## Modelos dos personagens
 
-Os oito campeões e as animações deles foram criados por **Quaternius**, que libera tudo de graça em domínio público (CC0 1.0). Valeu, Quaternius!
+Os seis campeões humanoides são de artistas que liberam o trabalho de graça. Reduzimos os modelos, juntamos as texturas, mudamos algumas cores, fechamos as mãos e trocamos o esqueleto.
 
-- Brutus, Lyra, Orin, Nihil, Kenzo e Vesper: [LowPoly RPG Characters](https://opengameart.org/content/lowpoly-rpg-characters)
+- Brutus: [Orc](https://opengameart.org/content/orc-3d), de Guillaume "GuieA_7" Englert ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
+- Lyra: [Dark Elf](https://opengameart.org/content/dark-elf-game-ready-and-animated), de Contmike, Danimal e Lamoot ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/))
+- Orin: [Dwarf fixed](https://opengameart.org/content/dwarf-fixed), de thecubber, encomendado pela comunidade OpenGameArt.org (http://opengameart.org), com ajustes de Beast ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- Nihil: [The Dark Priest](https://opengameart.org/content/the-dark-priest), de piacenti ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/))
+- Kenzo: [Sinbad the Ogre](https://opengameart.org/content/sinbad-the-ogre), de Zi Ye (omniter) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/))
+- Vesper: [Sintel](https://github.com/Mesh2Motion/mesh2motion-assets/tree/main/3d-models/CC-SA), de Blender Foundation (durian.blender.org) e Ben Dansie, em arquivo do projeto Mesh2Motion ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
+
+As versões alteradas dos modelos CC BY-SA continuam sob a mesma licença de cada original.
+
+As animações, os robôs e o dragão da ilha são de **Quaternius**, em domínio público (CC0 1.0). Valeu, Quaternius!
+
+- Animações dos seis campeões: [LowPoly RPG Characters](https://opengameart.org/content/lowpoly-rpg-characters)
 - MK-80 e G-30RGE: [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack)
 - Dragão da ilha: [LowPoly Animated Monsters](https://opengameart.org/content/lowpoly-animated-monsters)
 - Apoie o criador: [patreon.com/quaternius](https://www.patreon.com/quaternius)
+
 Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.
 
 ## Modelos das armas
