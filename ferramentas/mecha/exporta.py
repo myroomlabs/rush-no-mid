@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 # uso: python exporta.py <pasta>  -> supremo.npz (malha leve com ossos) e as texturas cor, normal, rm (oclusão, rugosidade, metal) e pele
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cena import *

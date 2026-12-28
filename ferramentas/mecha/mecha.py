@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 # Mecha "Guará": corpo, fuzil e escudo. Cada peça é montada no quadro local da junta dona dela.
 from kit import *
 

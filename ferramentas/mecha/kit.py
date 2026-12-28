@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 # Peças de armadura por script no Blender (bpy). Frente = -Y, cima = +Z, direita do mecha = -X, em metros.
 import bpy, bmesh, math, random
 from mathutils import Matrix, Vector as V

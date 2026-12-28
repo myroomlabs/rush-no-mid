@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 from cena import *
 MH = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))).to_4x4()   # punho -> arma: dedos para o cano, polegar para cima
 def na_mao(Q, s, y=0, z=-.12):

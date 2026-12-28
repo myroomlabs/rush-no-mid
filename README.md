@@ -68,4 +68,8 @@ O Mecha Supremo não vem de pacote: `ferramentas/mecha/mecha.py` desenha o model
 
 ## Licenças
 
-A licença MIT do arquivo `LICENSE` vale para o código. Os modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.
+A licença MIT do arquivo `LICENSE` vale para o código, menos a pasta `ferramentas/mecha/`.
+
+O Mecha Supremo é um personagem original, com **todos os direitos reservados**: modelo, texturas, imagens e os scripts que o desenham. Copiar ou usar o Supremo em outro projeto precisa de autorização. Os detalhes estão em [`LICENSE-SUPREMO.md`](LICENSE-SUPREMO.md).
+
+Os outros modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.

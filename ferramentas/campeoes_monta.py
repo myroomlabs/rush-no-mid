@@ -139,4 +139,4 @@ if __name__=='__main__':
     try:prev=json.load(open('novos.json'))
     except Exception:prev={}
     prev.update(n);json.dump(prev,open('novos.json','w'));o={k:prev.get(k,OLD[k]) for k in OLD}
-    open('/tmp/g/src/1m.js','w').write('// ===================== modelos 3D (autores em CREDITOS.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')
+    open('/tmp/g/src/1m.js','w').write('// ===================== modelos 3D (autores em CREDITOS.md; o supremo tem todos os direitos reservados, veja LICENSE-SUPREMO.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 # Materiais pintados e gastos, pose e fotos.
 from kit import *
 from mecha import *

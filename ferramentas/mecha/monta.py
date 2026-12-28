@@ -1,3 +1,4 @@
+# Copyright (c) 2026 My Room Labs - Meus esboços. Todos os direitos reservados. Fora da licença MIT: veja LICENSE-SUPREMO.md
 # uso: python monta.py saida.blend  -> Mecha com esqueleto, armas e pose, pronto para abrir no Blender
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pose import *
