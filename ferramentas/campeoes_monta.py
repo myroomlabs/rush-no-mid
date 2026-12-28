@@ -11,8 +11,9 @@ C={
 'nihil':dict(inc={'Head':1.1,'Fist':1.1},z='priest',al=2.02,at={'body':(D+'t2/robe_text.png',0,0,512,512),'helmet':(D+'t2/helmet-text.png',512,0,512,512),'body.002':(D+'t2/body_text.png',0,512,512,512),'gloves':'body.002','glass':'body.002','tunic':(D+'t2/mantle_text.png',512,512,384,384),'stripes':(D+'t2/stripes.png',896,512,128,384),'metal':(D+'t2/ouro.png',512,896,512,128)},pele=[],ganho=1.35),
 'kenzo':dict(z='sinbad',al=1.93,at={'Sinbad/Body':(B+'sinbad_body.tga',0,0,512,512),'Sinbad/Teeth':'Sinbad/Body','Sinbad/Eyes':'Sinbad/Body','Sinbad/Clothes':(B+'sinbad_clothes.tga',512,0,512,512),'Sinbad/Spikes':'Sinbad/Clothes','Sinbad/Gold':'Sinbad/Clothes'},tam=(1024,512),pele=['Sinbad/Body','Sinbad/Teeth','Sinbad/Eyes'],ganho=1.0),
 'vesper':dict(ds=1,inc={'Head':1.26,'Fist':1.12},z='sintel',al=1.82,at={'*':(D+'sintel.png',0,0,1024,1024)},pele=[],ganho=1.12)}
-# Mecha Supremo, feito do zero: mecha/exporta.py grava o .npz e as cores, e as animações vêm do esqueleto da Vesper
-MS=D+'supremo/';C['supremo']=dict(z='supremo',al=2.12,at={m:(MS+m+'.png',i%4*128,i//4*128,128,128) for i,m in enumerate(['corpo','arm','arm2','claro','cinza','ouro','luz','olho'])},tam=(512,256),pele=['ouro','luz','olho','claro'],celula=1,ganho=1.0)
+# Mecha Supremo, feito do zero: mecha/exporta.py /tmp/g/dl/supremo grava a malha e as texturas, e as animações vêm do esqueleto da Vesper
+# pbr: além da cor, leva relevo (nm), oclusão/rugosidade/metal (rm) e a máscara (pl), em que 255 é luz acesa
+MS=D+'supremo/';C['supremo']=dict(z=MS+'supremo',al=2.1,at={'*':(MS+'cor.png',0,0,1536,1536)},tam=(1536,1536),pele=[],pbr=MS,ganho=1.0)
 OLD.setdefault('supremo',OLD['vesper'])
 G=np.array([[-1,0,0],[0,0,1],[0,1,0.]])
 def qm(q):
@@ -90,6 +91,7 @@ def faz(k):
     if k=='vesper':
         a=np.asarray(at).astype(int);r,g,b=a[...,0],a[...,1],a[...,2];pl=(r>185)&(g>r*.6)&(g<r*.93)&(b<r*.9)&(b>r*.5)&(r-b>18);msk=Image.fromarray((pl*255).astype(np.uint8)).resize((256,256),Image.BOX).point(lambda v:255 if v>90 else 0)
     if c.get('alfa'):at.putalpha(al)
+    if c.get('pbr'):msk=Image.open(c['pbr']+'pele.png').convert('L').resize((512,512),Image.BOX)
     U=uo;mapa={};V=[];X=[];WN=np.zeros((len(P),21))
     for j,n in enumerate(os):WN[:,id[n]]=W[:,j]
     for i in range(len(P)):
@@ -124,10 +126,12 @@ def faz(k):
     b+=[V[:,3:6].astype('i1').tobytes(),V[:,8:12].astype('u1').tobytes(),V[:,12:16].astype('u1').tobytes()]
     q=io.BytesIO();at.save(q,'webp',quality=82,method=6,alpha_quality=60);at.save(k+'.png');h=si[:,0]==id['Head'];h&=sw[:,0]>.8;hb=VP[h]
     o=dict(nv=len(V),ni=len(X),o=O,p=pa,r=[[round(float(x),4) for x in (*T0[i],*mq(R0[i]))] for i in range(21)],c={n:[v[0],len(v[1])] for n,v in clo.items()},h=[[round(float(x),4) for x in hb.min(0)],[round(float(x),4) for x in hb.max(0)]],d=base64.b64encode(b''.join(b)).decode(),t=base64.b64encode(q.getvalue()).decode())
-    if c['pele'] or k=='vesper':q=io.BytesIO();msk.save(q,'webp',lossless=True);o['pl']=base64.b64encode(q.getvalue()).decode();msk.save(k+'_pele.png')
+    if c.get('pbr'):
+        for n,f,l,ql in (('nm','normal',1024,80),('rm','rm',512,80)):q=io.BytesIO();Image.open(c['pbr']+f+'.png').convert('RGB').resize((l,l),Image.BOX).save(q,'webp',quality=ql,method=6);o[n]=base64.b64encode(q.getvalue()).decode()
+    if c['pele'] or k=='vesper' or c.get('pbr'):q=io.BytesIO();msk.save(q,'webp',lossless=True);o['pl']=base64.b64encode(q.getvalue()).decode();msk.save(k+'_pele.png')
     if c.get('alfa'):o['al']=1
     if c.get('ds'):o['ds']=1
-    print(k,'v',o['nv'],'tri',o['ni']//3,'d',len(o['d']),'t',len(o['t']),'pele',len(o.get('pl','')),'cab',o['h'],'pescoço',J['Head'].round(2),'braço',round(float(np.linalg.norm(J['UpperArmR']-J['FistR'])),2));return k,o
+    print(k,'v',o['nv'],'tri',o['ni']//3,'d',len(o['d']),'t',len(o['t']),'pele',len(o.get('pl','')),'nm',len(o.get('nm','')),'rm',len(o.get('rm','')),'cab',o['h'],'pescoço',J['Head'].round(2),'braço',round(float(np.linalg.norm(J['UpperArmR']-J['FistR'])),2));return k,o
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     ks=sys.argv[1:] or list(C)
@@ -135,4 +139,4 @@ if __name__=='__main__':
     try:prev=json.load(open('novos.json'))
     except Exception:prev={}
     prev.update(n);json.dump(prev,open('novos.json','w'));o={k:prev.get(k,OLD[k]) for k in OLD}
-    open('/tmp/g/src/1m.js','w').write('// ===================== modelos 3D (autores em CREDITOS.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')
+    open('/tmp/g/src/1m.js','w').write('// ===================== modelos 3D (autores em CREDITOS.md; o supremo tem todos os direitos reservados, veja LICENSE-SUPREMO.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')

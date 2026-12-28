@@ -52,10 +52,12 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 `ferramentas/` guarda os scripts que converteram os modelos, as vozes e os sons. Eles usam caminhos fixos em `/tmp/g` e os pacotes originais não estão aqui. Os links para baixar estão em `CREDITOS.md`.
 
-O Mecha Supremo não vem de pacote: `ferramentas/mecha/esguio.py` desenha o modelo, `exporta.py` prepara a malha com os ossos e `campeoes_monta.py supremo` gera o `src/1m.js`.
+O Mecha Supremo não vem de pacote: `ferramentas/mecha/mecha.py` desenha o modelo, `monta.py` grava o arquivo do Blender, `exporta.py` leva os detalhes para as texturas e prepara a malha leve com os ossos e `campeoes_monta.py supremo` gera o `src/1m.js`.
 
 ## Versões
 
+- **4.3.1:** os campeões seguram as armas de verdade: a mão direita fecha na empunhadura e a esquerda apoia embaixo do cano, em cada arma. As ombreiras do Mecha Supremo ficam no lugar quando ele levanta os braços.
+- **4.3.0:** visual realista para o Mecha Supremo: armadura militar com relevo, metal que reflete o ambiente e luzes acesas. No gráfico leve ele usa o material simples.
 - **4.2.0:** loja de skins de armas no menu, com cash separado do ouro da partida. São 110 skins em quatro raridades, com prévia em 3D, para todas as armas de fogo e brancas. O cash só se ganha jogando e fica salvo no navegador. Skin muda só o visual.
 - **4.1.0:** Mecha Supremo, um campeão secreto e mais forte, liberado com um código em Ajustes. O código não está no repositório: `src/3.js` guarda só o resumo dele. Os bots e o Meu herói não usam o Supremo.
 - **4.0.0:** os campeões ficam separados por classe no menu (Tanque, Atirador, Mago, Assassino, Suporte, Mecha e Meu herói). A classe Mecha, dos dois robôs, não sangra, não queima e não vira sapo, e toda cura rende 40% menos nela. Para incluir um campeão, basta pôr a chave dele em `CLASSES`, em `src/1.js`. Armas, acessórios, itens, granadas e raridades do Battle Royale foram nivelados: automáticas e tiros na cabeça mais fracos, couraça de 50, sniper que só derruba com um tiro se acertar a cabeça. `testes/equilibrio-armas.js` mede cada opção contra a AK. Também entraram seis campeões com modelos novos em estilo LoL (orc, elfa, anão, sacerdote, ogro e caçadora), texturas de até 1024 pixels e contorno do time só na silhueta. Os modelos passam por `ferramentas/campeoes_extrai.py` e `campeoes_monta.py`, que usam o Blender pelo pacote `bpy`.
@@ -66,4 +68,8 @@ O Mecha Supremo não vem de pacote: `ferramentas/mecha/esguio.py` desenha o mode
 
 ## Licenças
 
-A licença MIT do arquivo `LICENSE` vale para o código. Os modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.
+A licença MIT do arquivo `LICENSE` vale para o código, menos a pasta `ferramentas/mecha/`.
+
+O Mecha Supremo é um personagem original, com **todos os direitos reservados**: modelo, texturas, imagens e os scripts que o desenham. Copiar ou usar o Supremo em outro projeto precisa de autorização. Os detalhes estão em [`LICENSE-SUPREMO.md`](LICENSE-SUPREMO.md).
+
+Os outros modelos, as vozes, os sons e as músicas seguem a licença de cada autor, listada em `CREDITOS.md`. Cinco campeões (Brutus, Lyra, Nihil, Kenzo e Vesper) são CC BY-SA: quem reaproveitar esses modelos precisa dar o crédito e manter a mesma licença.

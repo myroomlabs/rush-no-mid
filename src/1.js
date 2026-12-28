@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='4.2.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='4.3.1'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},
@@ -116,7 +116,7 @@ const CAMPEOES={
 };
 const CH=Object.keys(CAMPEOES);
 // fica fora de CH: bots, sorteios e o Meu herói não usam. Só aparece no menu com o código (ver liberaSupremo). forca multiplica o dano
-CAMPEOES.supremo={n:'Supremo',papel:'secreto',hp:420,vel:1.1,h:1.93,cr:.2,r:.4,robo:1,forca:1.5,pele:0x2456b8,
+CAMPEOES.supremo={n:'Supremo',papel:'secreto',hp:420,vel:1.1,h:1.93,cr:.2,r:.4,robo:1,forca:1.5,pele:0x56718f,
   q:{n:'Rasante',cd:4,i:'jato',d:'Avança e corta quem estiver no caminho'},
   e:{n:'Escudo V',cd:8,i:'casca',d:'120 de escudo e empurra quem chegar'},
   x:{n:'Raio Supremo',i:'sol',d:'Raio do peito que atravessa todos'}};

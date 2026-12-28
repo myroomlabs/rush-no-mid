@@ -22,7 +22,7 @@ As animações, os robôs e o dragão da ilha são de **Quaternius**, em domíni
 - Dragão da ilha: [LowPoly Animated Monsters](https://opengameart.org/content/lowpoly-animated-monsters)
 - Apoie o criador: [patreon.com/quaternius](https://www.patreon.com/quaternius)
 
-O Mecha Supremo foi modelado do zero para este jogo, por script no Blender (`ferramentas/mecha/`), e usa as mesmas animações dos campeões humanoides.
+O Mecha Supremo foi modelado do zero para este jogo, por script no Blender (`ferramentas/mecha/`), e usa as mesmas animações dos campeões humanoides. Ele tem todos os direitos reservados: veja [`LICENSE-SUPREMO.md`](LICENSE-SUPREMO.md).
 
 Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.
 
