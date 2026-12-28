@@ -1,11 +1,11 @@
 {
   "name": "rush-no-mid",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "private": true,
   "description": "Jogo de tiro em three.js com campeões e habilidades",
   "scripts": {
     "montar": "sh montar.sh",
-    "teste": "cd testes && node partidas.js bomba && node partidas.js equipe && node battle-royale.js 1 1 && node battle-royale.js 1 4 && node casas.js && node esquadrao.js l && node dragao.js l && node balao.js l && node acessorios.js l && node treino.js l && node mapas.js deserto && node mapas.js neve && node pc.js && node armas-brancas.js && node equilibrio-brancas.js && node gatilho.js && node pouso.js 1 && node ritmo.js equipe grande 8 t 1 && node troca-de-mapa.js && node supremo.js"
+    "teste": "cd testes && node partidas.js bomba && node partidas.js equipe && node battle-royale.js 1 1 && node battle-royale.js 1 4 && node casas.js && node esquadrao.js l && node dragao.js l && node balao.js l && node acessorios.js l && node treino.js l && node mapas.js deserto && node mapas.js neve && node pc.js && node armas-brancas.js && node equilibrio-brancas.js && node gatilho.js && node pouso.js 1 && node ritmo.js equipe grande 8 t 1 && node troca-de-mapa.js && node supremo.js && node loja-skins.js"
   },
   "devDependencies": { "playwright": "^1.40.0", "three": "0.159.0" }
 }

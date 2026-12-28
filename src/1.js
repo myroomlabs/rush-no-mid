@@ -1,5 +1,5 @@
 // ===================== dados do jogo =====================
-const VERSAO='4.1.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
+const VERSAO='4.2.0'; // aparece no menu, no carregamento, na partida, na pausa e no Sobre
 for(const e of document.querySelectorAll('.ver'))e.textContent=e.dataset.v+VERSAO;
 const ARMAS={
   peixeira:{n:'Faca',slot:3,dano:50,rpm:110,melee:2.3,vel:1.14},

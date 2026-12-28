@@ -41,6 +41,7 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 | `1d.js`, `4d.js` | dragão da ilha: modelo convertido (gerado) e comportamento |
 | `4e.js` | balão que leva todo mundo para a ilha |
 | `4c.js` | missões, nível dos campeões e treino |
+| `2d.js`, `4f.js` | skins de armas: desenhos e materiais, e a loja com o cash |
 | `5.js` | interface, controles, câmera e laço principal |
 
 ## Testar
@@ -55,6 +56,7 @@ O Mecha Supremo não vem de pacote: `ferramentas/mecha/esguio.py` desenha o mode
 
 ## Versões
 
+- **4.2.0:** loja de skins de armas no menu, com cash separado do ouro da partida. São 110 skins em quatro raridades, com prévia em 3D, para todas as armas de fogo e brancas. O cash só se ganha jogando e fica salvo no navegador. Skin muda só o visual.
 - **4.1.0:** Mecha Supremo, um campeão secreto e mais forte, liberado com um código em Ajustes. O código não está no repositório: `src/3.js` guarda só o resumo dele. Os bots e o Meu herói não usam o Supremo.
 - **4.0.0:** os campeões ficam separados por classe no menu (Tanque, Atirador, Mago, Assassino, Suporte, Mecha e Meu herói). A classe Mecha, dos dois robôs, não sangra, não queima e não vira sapo, e toda cura rende 40% menos nela. Para incluir um campeão, basta pôr a chave dele em `CLASSES`, em `src/1.js`. Armas, acessórios, itens, granadas e raridades do Battle Royale foram nivelados: automáticas e tiros na cabeça mais fracos, couraça de 50, sniper que só derruba com um tiro se acertar a cabeça. `testes/equilibrio-armas.js` mede cada opção contra a AK. Também entraram seis campeões com modelos novos em estilo LoL (orc, elfa, anão, sacerdote, ogro e caçadora), texturas de até 1024 pixels e contorno do time só na silhueta. Os modelos passam por `ferramentas/campeoes_extrai.py` e `campeoes_monta.py`, que usam o Blender pelo pacote `bpy`.
 - **3.1.0:** cada campeão tem a sua arma branca, com efeito próprio, e o Meu herói escolhe a dele. Mapa Selva Grande, com casas para sniper, torres e tropinhas no mata-mata em equipe. No menu dá para escolher quantos bots jogam (de 1 x 1 a 10 x 10) e o lado, CT ou T.
