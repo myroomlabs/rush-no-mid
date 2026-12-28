@@ -20,7 +20,7 @@ function conta(ev,d={}){
 const barra=(v,n)=>`<i class="br"><i style="transform:scaleX(${clamp(v/n,0,1).toFixed(3)})"></i></i>`;
 function pintaMissoes(){const m=missoes(),nm=k=>CAMPEOES[k].c||CAMPEOES[k].n;
   $('mil').innerHTML=m.l.map((i,j)=>{const q=MISSOES[i],ok=m.p[j]>=q.n;return`<li class="${ok?'ok':''}"><div><b>${q.t}</b><span>${ok?'Feita':m.p[j]+' de '+q.n}, vale ${q.xp} XP</span></div>${barra(m.p[j],q.n)}</li>`}).join('');
-  $('mic').innerHTML=[...CH,'meu'].map(k=>{const x=CFG.xp[k]||0,n=nivelDe(x),px=(SKINS[k]||[]).find(s=>s.nv>n);return`<li><img src="${foto(k,CFG.skin[k])}" alt=""><div><b>${esc(nm(k))}, nível ${n}</b><span>${px?`${px.n} no nível ${px.nv}`:k==='meu'?'Feito por você':'Todas as skins liberadas'}</span>${barra(x-xpDo(n),xpDo(n+1)-xpDo(n))}</div></li>`}).join('')}
+  $('mic').innerHTML=[...CH,...(temSupremo()?['supremo']:[]),'meu'].map(k=>{const x=CFG.xp[k]||0,n=nivelDe(x),px=(SKINS[k]||[]).find(s=>s.nv>n);return`<li><img src="${foto(k,CFG.skin[k])}" alt=""><div><b>${esc(nm(k))}, nível ${n}</b><span>${px?`${px.n} no nível ${px.nv}`:k==='meu'?'Feito por você':'Todas as skins liberadas'}</span>${barra(x-xpDo(n),xpDo(n+1)-xpDo(n))}</div></li>`}).join('')}
 
 // ===================== treino: a primeira partida, guiada =====================
 MODOS.treino={n:'Treino',t:0,livre:1,oculto:1,d:'Aprenda a jogar em um minuto'};

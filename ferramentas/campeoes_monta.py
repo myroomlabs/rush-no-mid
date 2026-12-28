@@ -11,6 +11,9 @@ C={
 'nihil':dict(inc={'Head':1.1,'Fist':1.1},z='priest',al=2.02,at={'body':(D+'t2/robe_text.png',0,0,512,512),'helmet':(D+'t2/helmet-text.png',512,0,512,512),'body.002':(D+'t2/body_text.png',0,512,512,512),'gloves':'body.002','glass':'body.002','tunic':(D+'t2/mantle_text.png',512,512,384,384),'stripes':(D+'t2/stripes.png',896,512,128,384),'metal':(D+'t2/ouro.png',512,896,512,128)},pele=[],ganho=1.35),
 'kenzo':dict(z='sinbad',al=1.93,at={'Sinbad/Body':(B+'sinbad_body.tga',0,0,512,512),'Sinbad/Teeth':'Sinbad/Body','Sinbad/Eyes':'Sinbad/Body','Sinbad/Clothes':(B+'sinbad_clothes.tga',512,0,512,512),'Sinbad/Spikes':'Sinbad/Clothes','Sinbad/Gold':'Sinbad/Clothes'},tam=(1024,512),pele=['Sinbad/Body','Sinbad/Teeth','Sinbad/Eyes'],ganho=1.0),
 'vesper':dict(ds=1,inc={'Head':1.26,'Fist':1.12},z='sintel',al=1.82,at={'*':(D+'sintel.png',0,0,1024,1024)},pele=[],ganho=1.12)}
+# Mecha Supremo, feito do zero: mecha/exporta.py grava o .npz e as cores, e as animações vêm do esqueleto da Vesper
+MS=D+'supremo/';C['supremo']=dict(z='supremo',al=2.12,at={m:(MS+m+'.png',i%4*128,i//4*128,128,128) for i,m in enumerate(['corpo','arm','arm2','claro','cinza','ouro','luz','olho'])},tam=(512,256),pele=['ouro','luz','olho','claro'],celula=1,ganho=1.0)
+OLD.setdefault('supremo',OLD['vesper'])
 G=np.array([[-1,0,0],[0,0,1],[0,1,0.]])
 def qm(q):
     x,y,z,w=np.moveaxis(q/np.linalg.norm(q,axis=-1,keepdims=True),-1,0)
@@ -75,12 +78,13 @@ def faz(k):
     for mi,m in enumerate(mats):
         r=c['at'].get(m) or c['at']['*']
         if isinstance(r,str):r=c['at'][r]
-        f,x,y,w,h=r;e=1.5
+        f,x,y,w,h=r;e=10 if c.get('celula') else 1.5
         if f not in feito:
             feito.add(f);im,a=abre(f,1);at.paste(im.resize((w,h),Image.LANCZOS),(x,y))
             if a and c.get('alfa'):al.paste(a.resize((w,h),Image.LANCZOS),(x,y))
         q=M==mi;u=np.clip(U[q],0,1);uo[q,0]=(x+np.clip(u[:,0]*w,e,w-e))/tw;uo[q,1]=1-(y+np.clip((1-u[:,1])*h,e,h-e))/th
-        if m in c['pele']:
+        if m in c['pele'] and c.get('celula'):dr.rectangle((x//4,y//4,(x+w)//4-1,(y+h)//4-1),fill=255)
+        elif m in c['pele']:
             for t in (uo[q]*[tw/4,-th/4]+[0,th/4]).reshape(-1,3,2):dr.polygon([tuple(p) for p in t],fill=255,outline=255)
     at=Image.fromarray(np.clip(np.asarray(at).astype(np.float32)*c['ganho'],0,255).astype(np.uint8))
     if k=='vesper':

@@ -6,7 +6,22 @@ CFG.kit=Object.assign({prim:'fuzil',sec:'garrucha',itens:{couraca:1},gran:['gran
 for(const s of'qex')if(!CH.includes(CFG.meu[s]))CFG.meu[s]=MEU0[s];
 for(const k in EDIT)if(!EDIT[k][1][CFG.meu[k]])CFG.meu[k]=MEU0[k];
 for(const k in EDCOR)if(!CORES[CFG.meu[k]])CFG.meu[k]=MEU0[k];
-if(!CH.includes(CFG.champ)&&CFG.champ!=='meu')CFG.champ='brutus';
+// ---------- código secreto: aqui só fica o resumo dele, nunca o texto ----------
+const CHAVE='2f9917b5177d64587021bb2ae75a4c8e7a5bfeb3fb2effd88d448008424fb942';
+// SHA-256 escrito à mão, porque crypto.subtle não existe em página sem https
+function sha256(b){
+  const K=sha256.K||(sha256.K=(()=>{const p=[];for(let n=2;p.length<64;n++)if(p.every(x=>n%x))p.push(n);const f=(x,e)=>{const q=x**e;return(q-floor(q))*4294967296|0};return{k:p.map(x=>f(x,1/3)),h:p.slice(0,8).map(x=>f(x,.5))}})()),n=b.length,m=new Uint8Array(((n+8>>6)+1)*64),v=new DataView(m.buffer),w=new Int32Array(64),h=[...K.h],g=(x,s)=>x>>>s|x<<32-s;
+  m.set(b);m[n]=128;v.setUint32(m.length-4,n*8);
+  for(let o=0;o<m.length;o+=64){let [A,B,C_,D,E,F_,G,I]=h;for(let i=0;i<64;i++){if(i<16)w[i]=v.getInt32(o+i*4);else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(g(x,7)^g(x,18)^x>>>3)+w[i-7]+(g(y,17)^g(y,19)^y>>>10)}
+    const t=I+(g(E,6)^g(E,11)^g(E,25))+(E&F_^~E&G)+K.k[i]+w[i]|0,u=(g(A,2)^g(A,13)^g(A,22))+(A&B^A&C_^B&C_)|0;I=G;G=F_;F_=E;E=D+t|0;D=C_;C_=B;B=A;A=t+u|0}
+    [A,B,C_,D,E,F_,G,I].forEach((x,i)=>h[i]=h[i]+x|0)}
+  const r=new Uint8Array(32),q=new DataView(r.buffer);h.forEach((x,i)=>q.setInt32(i*4,x));return r}
+// repete o cálculo muitas vezes, para dar trabalho a quem tentar adivinhar
+const resumo=t=>{let b=new TextEncoder().encode('rush-no-mid:'+t.toUpperCase().replace(/\s+/g,''));for(let i=0;i<20000;i++)b=sha256(b);return[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const temSupremo=()=>CFG.sup===CHAVE;
+function liberaSupremo(){if(temSupremo()&&!CLASSES.mecha.k.includes('supremo'))CLASSES.mecha.k.push('supremo')}
+liberaSupremo();
+if(!CH.includes(CFG.champ)&&CFG.champ!=='meu'&&!(CFG.champ==='supremo'&&temSupremo()))CFG.champ='brutus';
 let AC=null,MG,NB,MM_,TB=null,TD=0; // TD: atraso que o mp3 ganha ao abrir, medido no primeiro tiro
 function abre64(d,ac){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((s,n)=>ac.decodeAudioData(u.buffer,s,n))}
 function ligaSom(){try{if(!AC){AC=new (window.AudioContext||webkitAudioContext)();MG=AC.createGain();const k=AC.createDynamicsCompressor();MG.connect(k);k.connect(AC.destination);MM_=AC.createGain();MM_.connect(AC.destination);VB||carregaVoz();TB||abre64(TIROS.d,AC).then(x=>{TB=x;const d=x.getChannelData(0),n=x.sampleRate>>1;let i=0;while(i<n&&abs(d[i])<.25)i++;TD=i<n?max(0,i/x.sampleRate-TIROS.t.garrucha[0][0]-.004):0},()=>{});NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}AC.resume();MG.gain.value=CFG.som?CFG.vs*.625:0;musica()}catch(e){AC=null}}
@@ -28,11 +43,11 @@ function grava(p,k,v=1,tom=1,at=0){if(abafa<1){v*=abafa;tom*=1.25}
 let VB=null;const VOZ={n:0}; // VB é o áudio já aberto, n é quantas vozes tocam agora
 function carregaVoz(){const b=atob(VOZES.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);AC.decodeAudioData(u.buffer,x=>{VB=x},()=>{})}
 // cada campeão tem um grupo de trechos e um tom próprio
-const TIMBRE={brutus:['h1',.88],lyra:['f',1],orin:['h4',.84],nihil:['h4',.72],kenzo:['h2',.96],vesper:['h3',1.1],mike:['r',.82],george:['r',1.2]};
+const TIMBRE={brutus:['h1',.88],lyra:['f',1],orin:['h4',.84],nihil:['h4',.72],kenzo:['h2',.96],vesper:['h3',1.1],mike:['r',.82],george:['r',1.2],supremo:['r',1]};
 const corpoDe=c=>c.k==='meu'?CFG.meu.base:c.k;
 function voz(c,e,v=1){
   if(!AC||!VB||!CFG.som||HEADLESS||c.monstro)return;const k=corpoDe(c),[g,tom]=TIMBRE[k]||TIMBRE.brutus,robo=g==='r',t=AC.currentTime;
-  const l=e==='grito'&&robo?VOZES.t.x[k]:(VOZES.t[g][e==='grito'?'forca':e]||(e==='morte'?VOZES.t.hm.morte:e==='abate'&&k==='nihil'?VOZES.t.n.abate:null));if(!l)return;
+  const l=e==='grito'&&robo?VOZES.t.x[k]||VOZES.t.x.george:(VOZES.t[g][e==='grito'?'forca':e]||(e==='morte'?VOZES.t.hm.morte:e==='abate'&&k==='nihil'?VOZES.t.n.abate:null));if(!l)return;
   // ninguém fala por cima de si mesmo, só a morte interrompe
   if(e!=='morte'&&(t<(c.falaAte||0)||VOZ.n>4))return;if(c.som)try{c.som.stop()}catch(_){}
   const s=saida(c===EU||c.x==null?0:c,v*(e==='morte'?1.5:1.1));if(!s)return;let i=floor(R()*l.length);if(l.length>1&&i===c.ult_voz)i=(i+1)%l.length;c.ult_voz=i;
@@ -121,6 +136,7 @@ function dano(t,q,src,o={}){
   if(!t.vivo||t.merg>0||t.prot>0||S.fase==='compra'||S.fase==='fim')return;
   if(t.monstro){if(!src)return;if(dist(t,src)>38)q*=.3;if(src.bot)q*=.45}
   else if(src&&src.id>=0&&src.bot&&!S.pleno)q*=t===EU?DIF().dano:S.modo==='br'?(!src.time&&S.eq>1?.42:S.eq>1?.2:.24):.62; // briga entre bots é mais demorada
+  if(src&&src!==t&&src.k)q*=CAMPEOES[src.k].forca||1;
   if(t.esc>0){const u=min(t.esc,q);t.esc-=u;q-=u}
   if(t.arm>0&&!o.puro){const u=min(t.arm,q*.45);t.arm-=u;q-=u}
   t.hp-=q;t.dor=.09;t.apanhou=S.agora;if(src&&src!==t){if(src.id>=0)t.quem[src.id]=S.agora;if(src.itens.dente)src.hp=min(src.mx,src.hp+q*.12*rendeCura(src));src.ult=min(100,src.ult+q*.09);
@@ -297,8 +313,21 @@ const HAB={
     x(c){for(let i=0;i<8;i++){const m=new THREE.Mesh(MISSIL,matV),a=c.yaw+rnd(-.9,.9);let alvo=null;
       proj({c,o:m,x:c.x,y:c.y+2,z:c.z,vx:-sin(a)*4,vy:9+R()*3,vz:-cos(a)*4,vida:3.4,r:.45,esc:1.4,up(p,dt){if(p.t>.35){if(!alvo||!alvo.vivo){let md=1e9;for(const e of inimigos(c)){if(e.invis>0||e.merg>0)continue;const d=dist(p,e)*(.7+((e.id*7+i*3)%5)*.15);if(d<md&&d<38&&livre(p.x,p.y,p.z,e.x,e.y+1.2,e.z)){md=d;alvo=e}}}
         let tx=-sin(c.yaw)*20,ty=-6,tz=-cos(c.yaw)*20;if(alvo){tx=alvo.x-p.x;ty=alvo.y+1-p.y;tz=alvo.z-p.z}const q=hypot(tx,ty,tz)||1,k=min(1,dt*6),v=17;p.vx=lerp(p.vx,tx/q*v,k);p.vy=lerp(p.vy,ty/q*v,k);p.vz=lerp(p.vz,tz/q*v,k)}aponta(m,p.vx,p.vy,p.vz);po(p.x,p.y,p.z,1,0xffc070,.8,.18,.5,-1)},
-        fimP(p){explode(p,c,2.1,34,'x')}})}ruido(c,1,.8,900,2,'bandpass',2600)}}
+        fimP(p){explode(p,c,2.1,34,'x')}})}ruido(c,1,.8,900,2,'bandpass',2600)}},
+  supremo:{
+    q(c){const d=frente(c),q=hypot(d.x,d.z)||1,ja=new Set();c.dash={x:d.x/q,z:d.z/q,t:.28};c.vy=max(c.vy,1.6);c.ar=true;c.preso=c.lento=0;SOM.vento(c);nota(c,.4,.3,260,900,'sawtooth');
+      proj({c,o:null,x:c.x,y:c.y,z:c.z,vx:0,vy:0,vz:0,vida:.34,r:.1,fantasma:1,up(p){if(!c.vivo){p.vida=0;return}p.x=c.x;p.y=c.y;p.z=c.z;po(c.x,c.y+1,c.z,4,R()<.5?0x35d8ff:0x2f6fff,1.6,.2,.45,0);
+        for(const e of emVolta(c,2.3,inimigos(c)))if(!ja.has(e)&&livre(c.x,c.y+1.2,c.z,e.x,e.y+1.2,e.z)){ja.add(e);dano(e,50,c,{w:'q'});if(!e.monstro)empurra(e,c,8,.2);po(e.x,e.y+1.1,e.z,12,0x9ff0ff,3.5,.14,.4,0);SOM.branca(c===EU?0:c,'katana')}}})},
+    e(c){c.esc=max(c.esc||0,120);c.escT=max(c.escT||0,6);anel(c.x,c.y+.4,c.z,0x35d8ff,6,.45);anel(c.x,c.y+1.2,c.z,0xffcb2e,5,.35);bum(c.x,c.y+1,c.z,0x35d8ff,2.4);nota(c,.7,.4,320,960,'triangle');
+      for(const e of emVolta(c,6,inimigos(c)))if(livre(c.x,olhoY(c),c.z,e.x,olhoY(e),e.z)){dano(e,30,c,{w:'e'});if(!e.monstro){e.stun=max(e.stun,.5);empurra(e,c,15,.32)}}},
+    x(c){const g=new THREE.Group();for(const [m,l] of [[bas(0xffffff),.055],[brilho(0x35d8ff,.75),.13],[brilho(0x2f6fff,.4),.24]]){const q=new THREE.Mesh(TUBO,m);q.scale.set(l,l,1);g.add(q)}SOM.rugido(c);nota(c,.9,2.6,180,520,'sawtooth');
+      proj({c,o:g,x:c.x,y:c.y,z:c.z,vx:0,vy:0,vz:0,vida:2.6,r:.1,fantasma:1,tq:0,up(p,dt){if(!c.vivo||c.stun>0||c.sapo>0){p.vida=0;return}
+        // mira pelos olhos, mas o raio sai do V do peito
+        const d=frente(c),y=olhoY(c),l=ray(c.x,y,c.z,d.x,d.y,d.z,60),eu=c===EU,f=eu?1.1:.35,de=V(c.x-sin(c.yaw)*f,c.y+(eu?1.3:1.42),c.z-cos(c.yaw)*f),ate=V(c.x+d.x*l,y+d.y*l,c.z+d.z*l);
+        p.x=(de.x+ate.x)/2;p.y=(de.y+ate.y)/2;p.z=(de.z+ate.z)/2;g.position.set(p.x,p.y,p.z);g.lookAt(ate);const s=min(1,p.t*8,(2.6-p.t)*6)*(1+sin(p.t*60)*.12);g.scale.set(eu?s*.45:s,eu?s*.45:s,max(.1,de.distanceTo(ate)));
+        po(ate.x-d.x*.2,ate.y-d.y*.2,ate.z-d.z*.2,2,0x9ff0ff,3,.14,.35,0);p.tq-=dt;if(p.tq<=0){p.tq=.13;ruido(c,.35,.14,2600,3,'bandpass',900);if(c===EU)HUD.treme=max(HUD.treme||0,.18);const o=V(c.x,y,c.z);for(const e of inimigos(c))if(acerta(o,d,e,l+.4,1.7))dano(e,16,c,{w:'x'})}}})}}
 };
+const TUBO=new THREE.CylinderGeometry(1,1,1,10,1,true).rotateX(PI/2);
 aplicaMeu();
 const matLaba=bas(0xffffff,{vertexColors:true});
 const CDM={q:'cq',e:'ce'};
