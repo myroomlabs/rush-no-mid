@@ -56,6 +56,7 @@ O Mecha Supremo não vem de pacote: `ferramentas/mecha/mecha.py` desenha o model
 
 ## Versões
 
+- **4.3.1:** os campeões seguram as armas de verdade: a mão direita fecha na empunhadura e a esquerda apoia embaixo do cano, em cada arma. As ombreiras do Mecha Supremo ficam no lugar quando ele levanta os braços.
 - **4.3.0:** visual realista para o Mecha Supremo: armadura militar com relevo, metal que reflete o ambiente e luzes acesas. No gráfico leve ele usa o material simples.
 - **4.2.0:** loja de skins de armas no menu, com cash separado do ouro da partida. São 110 skins em quatro raridades, com prévia em 3D, para todas as armas de fogo e brancas. O cash só se ganha jogando e fica salvo no navegador. Skin muda só o visual.
 - **4.1.0:** Mecha Supremo, um campeão secreto e mais forte, liberado com um código em Ajustes. O código não está no repositório: `src/3.js` guarda só o resumo dele. Os bots e o Meu herói não usam o Supremo.

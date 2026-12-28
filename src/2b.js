@@ -22,12 +22,20 @@ const AC_={
 const CABECA={brutus:[1.62,-.08,.22],lyra:[1.69,-.07,.155],orin:[1.66,-.04,.2],nihil:[1.72,-.07,.15],kenzo:[1.73,-.1,.2],vesper:[1.69,-.04,.135],mike:[1.88,-.06,.2],george:[1.98,-.02,.17],supremo:[1.93,0,.12]};
 // quanto os olhos ficam abaixo do centro da cabeça, para os óculos
 const DESCE={lyra:.055,vesper:.065,kenzo:.03,orin:.03};
+// mãos que vieram abertas: ângulo, em radianos, que os dedos dobram para a palma
+const DEDOS={vesper:2.1,nihil:1.2,lyra:1};
+function fechaMao(D,k,p,n,si,sw){
+  for(const l of 'LR'){const i=D.o.indexOf('Fist'+l),e=D.o.indexOf('LowerArm'+l),at=q=>V(D.r[q][0],D.r[q][1],D.r[q][2]),o=at(i),d=o.clone().sub(at(e)).normalize(),t=V(0,0,-1).addScaledVector(d,d.z).normalize(),h=l==='R'?t.clone().cross(d):d.clone().cross(t),v=V(),vs=[];
+    let L=0;for(let j=0;j<D.nv;j++)if(si[j*4]===i&&sw[j*4]>200){v.set(p[j*3],p[j*3+1],p[j*3+2]).divideScalar(8192).sub(o);const a=v.dot(d);vs.push([j,a,v.dot(h),v.dot(t)]);L=max(L,a)}
+    const c=L*.5,r=(L-c)/DEDOS[k];for(const [j,a,b,w]of vs){if(a<=c)continue;const f=(a-c)/r,x=c+(r-b)*sin(f),y=r-(r-b)*cos(f),z=w*(1-.3*(a-c)/(L-c));v.copy(o).addScaledVector(d,x).addScaledVector(h,y).addScaledVector(t,z);for(let q=0;q<3;q++)p[j*3+q]=v.getComponent(q)*8192;
+      v.set(n[j*3],n[j*3+1],n[j*3+2]);v.applyAxisAngle(d.clone().cross(h),f);for(let q=0;q<3;q++)n[j*3+q]=clamp(v.getComponent(q),-127,127)}}}
 const MOD={},V1=V(1,1,1);
 function modelo(k){
   if(MOD[k])return MOD[k];const D=DADOS[k],b=atob(D.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const nb=D.p.length;let o=0;const le=(T,n)=>{const a=new T(u.buffer,o,n);o+=n*T.BYTES_PER_ELEMENT;return a};
   const p=le(Int16Array,D.nv*3),uv=le(Uint16Array,D.nv*2),ix=le(Uint16Array,D.ni),clips={};for(const c in D.c)clips[c]={d:D.c[c][0],n:D.c[c][1],a:le(Int16Array,D.c[c][1]*nb*7)};
   const n=le(Int8Array,D.nv*3),si=le(Uint8Array,D.nv*4),sw=le(Uint8Array,D.nv*4),g=new THREE.BufferGeometry(),A=(q,a,s,nz)=>g.setAttribute(q,new THREE.BufferAttribute(a,s,nz));
+  if(DEDOS[k])fechaMao(D,k,p,n,si,sw);
   A('position',Float32Array.from(p,x=>x/8192),3);A('normal',Float32Array.from(n,x=>x/127),3);A('uv',Float32Array.from(uv,x=>x/65535),2);A('skinIndex',si,4);A('skinWeight',sw,4,true);g.setIndex(new THREE.BufferAttribute(ix,1));
   // normais suavizadas só para o contorno, para ele não abrir nas quinas
   const gc=new THREE.BufferGeometry(),ns=new Float32Array(D.nv*3),so={};for(const a of['position','skinIndex','skinWeight'])gc.setAttribute(a,g.attributes[a]);gc.setIndex(g.index);
@@ -120,7 +128,7 @@ function mistura(q,nb,i,w){
 const Q_a=new THREE.Quaternion(),Q_b=new THREE.Quaternion(),Q_x=V(1,0,0),Q_y=V(0,1,0),Q_z=V(0,0,1);
 // e: t tempo parado, m peso da corrida, f passada, firme 0..1 (tronco parado para atirar), um [clipe, avanço] de corpo inteiro, gesto 0..1, rec 0..1 recarga, pitch, giro
 function anima(g,e){
-  const M=g.M,K=M.clips,id=quadroDe(K.idle,(e.t||0)/K.idle.d,1),ru=e.m>0?quadroDe(K.run,e.f||0,1):null,um=e.um?quadroDe(K[e.um[0]],e.um[1],0):null,so=e.gesto>0?quadroDe(K.soco,1-e.gesto,0):null,mi=M.mira[e.curta?'c':'l'];
+  const M=g.M,K=M.clips,id=quadroDe(K.idle,(e.t||0)/K.idle.d,1),ru=e.m>0?quadroDe(K.run,e.f||0,1):null,um=e.um?quadroDe(K[e.um[0]],e.um[1],0):null,so=e.gesto>0?quadroDe(K.soco,1-e.gesto,0):null,mi=miraDoBoneco(g,e.curta);
   for(let i=0;i<M.nb;i++){const o=g.ossos[i],br=M.bra[i];
     if(um&&(br||M.sup[i]))mistura(um,M.nb,i,1);else{mistura(id,M.nb,i,1);if(ru)mistura(ru,M.nb,i,e.m*(M.sup[i]?.3*(1-(e.firme||0)):1))}
     o.position.set(PO[0],PO[1],PO[2]);o.quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize();
@@ -132,7 +140,40 @@ function anima(g,e){
 // resolve os dois braços segurando a arma (IK de duas juntas), uma vez por modelo
 // quem tem ombro largo segura a arma mais baixo, para não tapar o rosto
 const BAIXA={brutus:.2,kenzo:.17,orin:.12,nihil:.05,lyra:.04,vesper:.04,supremo:.1};
-function preparaMira(M){const bx=BAIXA[M.k]||0;
+// como cada modelo segura a arma. px, py: centro do punho a partir do pulso, para quem tem a mão fechada em peça só (os outros usam o meio da mão)
+// l e c: quanto a empunhadura fica para o lado, abaixo e à frente do ombro direito, em braços, na arma longa e na curta; avanca: giro do ombro esquerdo; sobe: altura da palma esquerda sob o cano
+const PUNHO={lyra:{l:{x:.62,y:.26,z:.48}},orin:{},nihil:{},vesper:{l:{x:.62,y:.26,z:.52}},brutus:{},kenzo:{},supremo:{px:.014,py:-.094,sobe:.012,avanca:.6,l:{x:.66,y:.28,z:.36}}};
+const EMP={l:{x:.62,y:.26,z:.38},c:{x:.3,y:.12,z:.72},avanca:.45,sobe:-.012};
+// parte de baixo da arma, da ponta para o punho: onde a mão esquerda pode apoiar, pulando o pente
+const SOB_CANO=new Map();
+function apoioDe(ge){
+  let a=SOB_CANO.get(ge);if(a)return a;a=[];const m=new THREE.Mesh(ge,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),r=new THREE.Raycaster();
+  for(let z=-.36;z<=-.1;z+=.02){let y=null;for(const x of[0,.008,-.008]){r.set(V(x,-1,z),Q_y);const h=r.intersectObject(m)[0];if(h&&(y==null||h.point.y<y))y=h.point.y}if(y!=null)a.push([z*1.38,y*1.38])}
+  // pente e punho descem bem mais que o resto
+  const ys=a.map(q=>q[1]).sort((p,q)=>q-p),topo=ys[floor(ys.length*.3)]||0,b=a.filter(q=>q[1]>topo-.06);SOB_CANO.set(ge,b);return b}
+// braços com dobra certa: o cotovelo dobra no eixo dele e a mão fecha em volta da arma, sem torcer o braço
+function preparaPunho(M,ge0){
+  const P={...EMP,...PUNHO[M.k]},g=new THREE.Group(),os=ossosDe(M,g),QT=()=>new THREE.Quaternion(),mv=i=>os[i].getWorldPosition(V()),rp=i=>V().setFromMatrixPosition(M.rest[i]),rq=i=>QT().setFromRotationMatrix(M.rest[i]),c=!ge0,t=c?'c':'l',q=P[t],Z=V(0,0,-1),bx=P.px?0:(BAIXA[M.k]||0)*.6;
+  // põe o osso na rotação dq, contada a partir do repouso
+  const poe=(i,dq)=>{os[i].quaternion.copy(os[i].parent.getWorldQuaternion(QT()).invert().multiply(dq.clone().multiply(rq(i))));g.updateMatrixWorld(true)};
+  const base=(d,f)=>{const z=d.clone().normalize(),y=f.clone().addScaledVector(z,-f.dot(z)).normalize();return new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z)},leva=(d0,d,f)=>QT().setFromRotationMatrix(base(d,f).multiply(base(d0,Z).transpose()));
+  const B={};for(const l of 'LR'){const A=M.id['UpperArm'+l],C=M.id['LowerArm'+l],F=M.id['Fist'+l],pf=rp(F);
+    B[l]={A,C,F,a0:rp(C).sub(rp(A)),b0:pf.clone().sub(rp(C)),m0:P.px?V(P.px*(l==='R'?-1:1),P.py,0):M.mao[l][1].clone().applyMatrix4(M.rest[M.mao[l][0]]).sub(pf)};B[l].d0=P.px?V(0,-1,0):B[l].b0.clone().normalize();B[l].r=B[l].a0.length()+B[l].b0.length()}
+  // alvo: centro da mão; dedos e polegar: para onde apontam; po: lado do cotovelo
+  const braco=(l,alvo,dedos,polegar,po)=>{const K=B[l],mq=leva(K.d0,dedos,polegar),s=mv(K.A),v=alvo.clone().sub(K.m0.clone().applyQuaternion(mq)).sub(s),a=K.a0.length(),b=K.b0.length(),d=clamp(v.length(),abs(a-b)*1.05+.01,(a+b)*.99);
+    v.normalize();const x=(a*a-b*b+d*d)/(2*d),y=sqrt(max(0,a*a-x*x)),n=po.clone().addScaledVector(v,-po.dot(v)).normalize(),E=v.clone().multiplyScalar(x).addScaledVector(n,y),N=v.clone().multiplyScalar(d).sub(E),f=n.negate();poe(K.A,leva(K.a0,E,f));
+    // metade do giro do punho vai para o antebraço, para a pele não torcer
+    const f2=polegar.clone().addScaledVector(N,-polegar.dot(N)/N.lengthSq()),pe=f.clone().addScaledVector(N,-f.dot(N)/N.lengthSq()).normalize();poe(K.C,leva(K.b0,N,P.px||f2.lengthSq()<.05?f:pe.add(f2.normalize().multiplyScalar(.8))));poe(K.F,mq)};
+  const f=quadroDe(M.clips.idle,0,1);for(let i=0;i<M.nb;i++){mistura(f,M.nb,i,1);os[i].position.set(PO[0],PO[1],PO[2]);os[i].quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize()}g.updateMatrixWorld(true);
+  if(P.px)poe(M.id.ShoulderR,QT());{const i=M.id.ShoulderL,w=P.px?rq(i):os[i].getWorldQuaternion(QT());os[i].quaternion.copy(os[i].parent.getWorldQuaternion(QT()).invert().multiply(QT().setFromAxisAngle(Q_y,-P.avanca*(c?.4:1)).multiply(w)));g.updateMatrixWorld(true)}
+  const s=mv(B.R.A),r=B.R.r,ge=V(s.x*q.x,s.y-r*q.y-bx,s.z-r*q.z);braco('R',ge,Z,Q_y,V(.6,-1,.2));
+  if(c)braco('L',ge.clone().add(V(-.045,-.02,-.01)),Z,Q_y,V(-.6,-1,.2));
+  else{const dedos=V(.8,.35,-.45).normalize(),pol=V(-.35,0,-1),mq=leva(B.L.d0,dedos,pol),es=mv(B.L.A),m=B.L.m0.clone().applyQuaternion(mq);let al=null;for(const [z,y]of apoioDe(ge0)){al=ge.clone().add(V(-.01,y+P.sobe,z));if(al.clone().sub(m).distanceTo(es)<B.L.r*.985)break}braco('L',al||ge.clone().add(V(-.045,-.02,-.01)),dedos,pol,V(-.5,-1,0))}
+  const pq=os[M.peito].getWorldQuaternion(QT()).invert(),gp=os[M.peito].worldToLocal(ge.clone()),qs={},mq={};for(let i=0;i<M.nb;i++)if(M.bra[i])qs[i]=os[i].quaternion.clone();for(const l of 'LR')mq[l]=os[M.mao[l][0]].getWorldQuaternion(QT()).invert();return{q:qs,gp,mq,gq:pq,gz:V(0,0,1).applyQuaternion(pq)}
+}
+// pose de mira: uma por modelo na arma curta e uma por arma longa, guardadas depois da primeira vez
+function miraDoBoneco(g,curta){const M=g.M;if(!PUNHO[M.k]||curta)return M.mira[curta?'c':'l'];const a=g.arma.geometry;let m=M.porArma.get(a);if(!m)M.porArma.set(a,m=preparaPunho(M,a));return m}
+function preparaMira(M){if(PUNHO[M.k]){M.porArma=new Map();M.mira={c:preparaPunho(M,null)};return}const bx=BAIXA[M.k]||0;
   M.mira={};const g=new THREE.Group(),os=ossosDe(M,g),mv=i=>os[i].getWorldPosition(V()),q0=()=>{const f=quadroDe(M.clips.idle,0,1);for(let i=0;i<M.nb;i++){mistura(f,M.nb,i,1);os[i].position.set(PO[0],PO[1],PO[2]);os[i].quaternion.set(PO[3],PO[4],PO[5],PO[6]).normalize()}g.updateMatrixWorld(true)};
   const ponta=l=>M.mao[l][1].clone().applyMatrix4(os[M.mao[l][0]].matrixWorld),gira=(i,de,para)=>{const w=os[i].getWorldQuaternion(new THREE.Quaternion()),p=os[i].parent.getWorldQuaternion(new THREE.Quaternion()).invert();w.premultiply(new THREE.Quaternion().setFromUnitVectors(de.normalize(),para.normalize()));os[i].quaternion.copy(p.multiply(w));g.updateMatrixWorld(true)};
   const alcance=l=>mv(M.id['UpperArm'+l]).distanceTo(mv(M.id['LowerArm'+l]))+mv(M.id['LowerArm'+l]).distanceTo(ponta(l));

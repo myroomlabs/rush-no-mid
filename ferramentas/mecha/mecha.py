@@ -126,7 +126,8 @@ def braco(l, s):
     na('UpperArm'+l, s)
     cil(.2, .3, 'quadro', T(.0, 0, 0) @ EX, 16); cil(.11, .36, 'metal', EX, 12)
     loft([(-1.36, .11, .11), (-.9, .13, .13), (-.2, .13, .14)], 'quadro')
-    # ombreira: caixa angular, inclinada, em três placas
+    # ombreira: caixa angular, inclinada, em três placas. No jogo ela fica presa ao ombro, para não virar junto quando o braço levanta
+    if LEVE['on']: ATUAL['osso'] = 'Shoulder'+l
     o = casca([(-.14, -.3, .42), (-.16, .3, .42), (.3, -.3, .5), (.3, .32, .5), (.5, -.26, .3), (.5, .28, .3), (.56, -.24, -.34), (.56, .24, -.36), (.4, -.4, .22), (.38, .4, .2), (.42, -.33, -.38), (.42, .32, -.4), (.0, -.4, .2), (.0, .4, .2), (.3, -.36, -.2), (.3, .36, -.2)], 'azul', .026)
     o = corta(o, [((0, 0, -.12), (.25, 0, 1)), ((.16, 0, 0), (1, 0, .2))], .022)
     f = face(o, (3, 0, .1), FO); texto(f, '07', .26, 0, .0); faixa(f, .34, .02, 'branco', 0, -.17)
@@ -138,6 +139,7 @@ def braco(l, s):
         for y in (-.13, .13): caixa(.04, .04, .1, 'quadro', T(.05, y, .5), .006)
         caixa(.045, .32, .04, 'quadro', T(.05, 0, .56), .008)
     # bíceps
+    ATUAL['osso'] = 'UpperArm'+l
     b = casca([(-.16, -.2, -.42), (.19, -.2, -.42), (-.16, .16, -.42), (.19, .16, -.42), (-.17, -.23, -.7), (.21, -.23, -.7), (-.13, -.17, -1.06), (.16, -.17, -1.06), (-.13, .14, -1.0), (.16, .14, -1.0), (.21, .17, -.66)], 'cinza', .018)
     b = corta(b, [((0, 0, -.86), (0, .3, 1))], .018); f = face(b, (3, -.02, -.64), FO); quadroL(f, .17, .22, .03, .013); cantos(f, .11, .16, .013)
     pistao((.0, .15, -.9), (.0, .17, -1.42), .035); pistao((-.0, -.14, -1.0), (.0, -.1, -1.42), .03); cabo([(.13, .12, -.98), (.2, .16, -1.2), (.14, .1, -1.46)], .02)
@@ -263,7 +265,7 @@ def escudo(M=Matrix()):
 
 def avisos():
     for l, s in (('L', 1), ('R', -1)):
-        P = lambda osso: [o for o in PECAS if o['osso'] == osso+l and o['mat'] in ('azul', 'marinho', 'cinza') and o.type == 'MESH']
+        P = lambda osso: [o for o in PECAS if (o['osso'] == osso+l or osso == 'UpperArm' and o['osso'] == 'Shoulder'+l) and o['mat'] in ('azul', 'marinho', 'cinza') and o.type == 'MESH']
         for osso, orig, d, t, tam in (('UpperArm', (3, .14, .26), FO, 'NÃO PISE', .035), ('LowerArm', (3, .0, -1.08), FO, 'ALTA TENSÃO', .028), ('UpperLeg', (.02, -3, -.42), FR, 'IÇAR AQUI', .035), ('LowerLeg', (0, -3, -.6), FR, 'BR-07', .05), ('LowerLeg', (3, .1, -.3), FO, 'ÓLEO 40', .035), ('UpperLeg', (3, .05, -.38), FO, 'TRAVA', .035)):
             na(osso+l, s); f = face(P(osso), orig, d)
             if s < 0 or osso != 'LowerLeg': texto(f, t, tam); faixa(f, .16, .008, 'laranja', 0, -tam)
