@@ -52,10 +52,13 @@ Edite os arquivos em `src/` e rode `sh montar.sh`, que junta tudo em `index.html
 
 `ferramentas/` guarda os scripts que converteram os modelos, as vozes e os sons. Eles usam caminhos fixos em `/tmp/g` e os pacotes originais não estão aqui. Os links para baixar estão em `CREDITOS.md`.
 
+Os seis campeões humanoides saem em quatro passos, com `pip install bpy pillow numpy scipy`: `campeoes_texturas.py` tira as texturas dos arquivos originais, `campeoes_extrai.py` gera a malha cheia e a leve, `campeoes_assa.py` leva relevo, sombra e brilho da malha cheia para as texturas e pinta cada material, e `campeoes_monta.py` junta tudo em `src/1m.js`.
+
 O Mecha Supremo não vem de pacote: `ferramentas/mecha/mecha.py` desenha o modelo, `monta.py` grava o arquivo do Blender, `exporta.py` leva os detalhes para as texturas e prepara a malha leve com os ossos e `campeoes_monta.py supremo` gera o `src/1m.js`.
 
 ## Versões
 
+- **4.4.0:** visual novo para Brutus, Lyra, Orin, Nihil, Kenzo e Vesper, refeito no Blender: relevo, metal que reflete, couro, pano, pele e cabelo com brilho próprio, malha mais redonda e luz de recorte. No celular o jogo abre no gráfico leve, com um aviso; quem quiser o visual completo escolhe Alto nos Ajustes e abre o jogo de novo.
 - **4.3.1:** os campeões seguram as armas de verdade: a mão direita fecha na empunhadura e a esquerda apoia embaixo do cano, em cada arma. As ombreiras do Mecha Supremo ficam no lugar quando ele levanta os braços.
 - **4.3.0:** visual realista para o Mecha Supremo: armadura militar com relevo, metal que reflete o ambiente e luzes acesas. No gráfico leve ele usa o material simples.
 - **4.2.0:** loja de skins de armas no menu, com cash separado do ouro da partida. São 110 skins em quatro raridades, com prévia em 3D, para todas as armas de fogo e brancas. O cash só se ganha jogando e fica salvo no navegador. Skin muda só o visual.

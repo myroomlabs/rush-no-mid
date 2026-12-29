@@ -1,7 +1,8 @@
-import numpy as np,json,base64,io,sys
-from PIL import Image,ImageOps,ImageDraw
+# uso: python3 campeoes_monta.py [campeões]  -> src/1m.js. Antes, para cada humanoide: campeoes_extrai.py <modelo> e campeoes_assa.py <campeão>
+import numpy as np,json,base64,io,sys,os as so
+from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
-D='/tmp/g/dl/';OLD=json.load(open(D+'dados_antigos.json'));T=1024
+D='/tmp/g/dl/';OLD=json.load(open(D+'dados_antigos.json'));T=1024;E=1.5 # E: aumento do atlas em relação às medidas da tabela
 B=D+'sinbad-the-ogre/sinbad_blender.zip_x/';DW=D+'dwarf-fixed/';EL='/tmp/g/novos/delf_tex/'
 # atlas: material -> (imagem, x,y,l,a) em pixels de T; pele: materiais que a skin não recolore; al: altura no jogo
 C={
@@ -15,6 +16,8 @@ C={
 # pbr: além da cor, leva relevo (nm), oclusão/rugosidade/metal (rm) e a máscara (pl), em que 255 é luz acesa
 MS=D+'supremo/';C['supremo']=dict(z=MS+'supremo',al=2.1,at={'*':(MS+'cor.png',0,0,1536,1536)},tam=(1536,1536),pele=[],pbr=MS,ganho=1.0)
 OLD.setdefault('supremo',OLD['vesper'])
+for k_,c_ in C.items():
+    if k_!='supremo':c_['pbr']='assado/'+k_+'/';c_['E']=E
 G=np.array([[-1,0,0],[0,0,1],[0,1,0.]])
 def qm(q):
     x,y,z,w=np.moveaxis(q/np.linalg.norm(q,axis=-1,keepdims=True),-1,0)
@@ -44,10 +47,16 @@ def ordem(p):
         for i,q in enumerate(p):
             if i not in f and (q<0 or q in f):s.append(i);f.add(i)
     return s
-def abre(p,g):
-    m=Image.open(p);a=m.getchannel('A') if 'A' in m.getbands() else None;m=m.convert('RGB');return m,a
+def uv_atlas(c,U,M,mats):
+    # leva as coordenadas de cada material para o retângulo dele no atlas
+    tw,th=c.get('tam',(T,T));uo=np.zeros_like(U);U3=U.reshape(-1,3,2).copy();U3-=np.floor(U3.mean(1,keepdims=True));U=U3.reshape(-1,2)
+    for mi,m in enumerate(mats):
+        r=c['at'].get(m) or c['at']['*']
+        if isinstance(r,str):r=c['at'][r]
+        f,x,y,w,h=r;e=1.5;q=M==mi;u=np.clip(U[q],0,1);uo[q,0]=(x+np.clip(u[:,0]*w,e,w-e))/tw;uo[q,1]=1-(y+np.clip((1-u[:,1])*h,e,h-e))/th
+    return uo
 def faz(k):
-    c=C[k];z=np.load(c['z']+'.npz');P=z['P']@G.T;N=z['N']@G.T;U=z['U'].copy();W=z['W'];M=z['M'];os=list(z['os']);J={a:G@np.array(b) for a,b in json.loads(str(z['J'])).items()};mats=json.loads(str(z['mats']))
+    c=C[k];z=np.load(c['z']+'.npz');P=z['P']@G.T;N=z['N']@G.T;U=np.load('sintel_uv.npz')['U'] if k=='vesper' else z['U'].copy();W=z['W'];M=z['M'];os=list(z['os']);J={a:G@np.array(b) for a,b in json.loads(str(z['J'])).items()};mats=json.loads(str(z['mats']))
     for b,e in c.get('inc',{}).items():
         for n in [x for x in os if x.startswith(b)]:P=P+W[:,os.index(n)][:,None]*(e-1)*(P-J[n])
     s=c['al']/np.ptp(P[:,1]);y0=P[:,1].min();cx=(J['UpperLegL'][0]+J['UpperLegR'][0])/2;cz=(J['FootL'][2]+J['FootR'][2])/2;off=np.array([cx,y0,cz]);P=(P-off)*s;J={a:(b-off)*s for a,b in J.items()}
@@ -57,6 +66,11 @@ def faz(k):
         for t,f in (('tunic',1),('metal',1),('stripes',1),('body',.5)):
             z_=mt==t;w=W[z_][:,pe]*f;W[np.ix_(z_,pe)]-=w;W[z_,q('Hips')]+=w.sum(1)
         t=~((np.isin(mt,['body.002','gloves','glass']))&(P[:,1]<.95));t=t.reshape(-1,3).all(1).repeat(3);P,N,U,W,M=P[t],N[t],U[t],W[t],M[t]
+    if k=='brutus':
+        # o ombro encolhe um pouco debaixo da ombreira, para a pele não furar o metal com o braço abaixado
+        pe=np.array(mats)[M]=='skin'
+        for l in 'LR':
+            j=J['UpperArm'+l];v=P-j;d=np.linalg.norm(v,axis=1);w=np.clip((.42-d)/.2,0,1)*np.clip((v[:,1]+.08)/.12,0,1)*np.clip(np.sign(j[0])*(P[:,0]-j[0]*.6)/.1,0,1)*pe;P=P-v*(w*.34)[:,None]
     if k=='lyra':
         for l in 'LR':
             f=J['Foot'+l];i=os.index('Foot'+l);a=os.index('LowerLeg'+l);w=np.clip((f[1]+.07-P[:,1])/.05,0,1)*W[:,a];W[:,i]+=w;W[:,a]-=w
@@ -73,25 +87,18 @@ def faz(k):
         elif b=='Foot':v=J['toe'+l]-J[n];v[1]=0;A=menor(np.array([0,0,-1.]),v)
         R0[i]=A@oR[i]
     # junta vértices iguais
-    M2=[mats.index(m) for m in mats];uo=np.zeros_like(U);tw,th=c.get('tam',(T,T))
-    at=Image.new('RGB',(tw,th));al=Image.new('L',(tw,th),255);feito=set();msk=Image.new('L',(tw//4,th//4),0);dr=ImageDraw.Draw(msk)
-    U3=U.reshape(-1,3,2);U3-=np.floor(U3.mean(1,keepdims=True));U=U3.reshape(-1,2)
-    for mi,m in enumerate(mats):
-        r=c['at'].get(m) or c['at']['*']
-        if isinstance(r,str):r=c['at'][r]
-        f,x,y,w,h=r;e=10 if c.get('celula') else 1.5
-        if f not in feito:
-            feito.add(f);im,a=abre(f,1);at.paste(im.resize((w,h),Image.LANCZOS),(x,y))
-            if a and c.get('alfa'):al.paste(a.resize((w,h),Image.LANCZOS),(x,y))
-        q=M==mi;u=np.clip(U[q],0,1);uo[q,0]=(x+np.clip(u[:,0]*w,e,w-e))/tw;uo[q,1]=1-(y+np.clip((1-u[:,1])*h,e,h-e))/th
-        if m in c['pele'] and c.get('celula'):dr.rectangle((x//4,y//4,(x+w)//4-1,(y+h)//4-1),fill=255)
-        elif m in c['pele']:
-            for t in (uo[q]*[tw/4,-th/4]+[0,th/4]).reshape(-1,3,2):dr.polygon([tuple(p) for p in t],fill=255,outline=255)
-    at=Image.fromarray(np.clip(np.asarray(at).astype(np.float32)*c['ganho'],0,255).astype(np.uint8))
-    if k=='vesper':
-        a=np.asarray(at).astype(int);r,g,b=a[...,0],a[...,1],a[...,2];pl=(r>185)&(g>r*.6)&(g<r*.93)&(b<r*.9)&(b>r*.5)&(r-b>18);msk=Image.fromarray((pl*255).astype(np.uint8)).resize((256,256),Image.BOX).point(lambda v:255 if v>90 else 0)
-    if c.get('alfa'):at.putalpha(al)
-    if c.get('pbr'):msk=Image.open(c['pbr']+'pele.png').convert('L').resize((512,512),Image.BOX)
+    uo=uv_atlas(c,U,M,mats);at=Image.open(c['pbr']+'cor.png');msk=Image.open(c['pbr']+'pele.png').convert('L');msk=msk.resize((512,512*msk.height//msk.width),Image.BOX if k=='supremo' else Image.NEAREST)
+    # cantos do mesmo ponto com quase a mesma normal passam a ter a mesma: menos vértices e nada de emenda na sombra
+    gr={}
+    for i,q in enumerate(np.round(P*8192).astype(int).tolist()):gr.setdefault(tuple(q),[]).append(i)
+    N=N.copy()
+    for l in gr.values():
+        cs=[]
+        for i in l:
+            for q in cs:
+                if q[0]@N[i]>.9*np.linalg.norm(q[0]):q[0]+=N[i];q[1].append(i);break
+            else:cs.append([N[i].copy(),[i]])
+        for v,q in cs:N[q]=v/np.linalg.norm(v)
     U=uo;mapa={};V=[];X=[];WN=np.zeros((len(P),21))
     for j,n in enumerate(os):WN[:,id[n]]=W[:,j]
     for i in range(len(P)):
@@ -124,11 +131,11 @@ def faz(k):
     assert abs(V[:,:3]).max()<32767
     for n,(du,f) in clo.items():g=f.copy();g[...,:3]*=8192;g[...,3:]*=32767;b.append(np.round(g).astype('<i2').tobytes())
     b+=[V[:,3:6].astype('i1').tobytes(),V[:,8:12].astype('u1').tobytes(),V[:,12:16].astype('u1').tobytes()]
-    q=io.BytesIO();at.save(q,'webp',quality=82,method=6,alpha_quality=60);at.save(k+'.png');h=si[:,0]==id['Head'];h&=sw[:,0]>.8;hb=VP[h]
+    q=io.BytesIO();at.save(q,'webp',quality=84,method=6,alpha_quality=60);at.save(k+'.png');h=si[:,0]==id['Head'];h&=sw[:,0]>.8;hb=VP[h]
     o=dict(nv=len(V),ni=len(X),o=O,p=pa,r=[[round(float(x),4) for x in (*T0[i],*mq(R0[i]))] for i in range(21)],c={n:[v[0],len(v[1])] for n,v in clo.items()},h=[[round(float(x),4) for x in hb.min(0)],[round(float(x),4) for x in hb.max(0)]],d=base64.b64encode(b''.join(b)).decode(),t=base64.b64encode(q.getvalue()).decode())
     if c.get('pbr'):
-        for n,f,l,ql in (('nm','normal',1024,80),('rm','rm',512,80)):q=io.BytesIO();Image.open(c['pbr']+f+'.png').convert('RGB').resize((l,l),Image.BOX).save(q,'webp',quality=ql,method=6);o[n]=base64.b64encode(q.getvalue()).decode()
-    if c['pele'] or k=='vesper' or c.get('pbr'):q=io.BytesIO();msk.save(q,'webp',lossless=True);o['pl']=base64.b64encode(q.getvalue()).decode();msk.save(k+'_pele.png')
+        for n,f,l,ql in (('nm','normal',1024,80),('rm','rm',512,80)):q=io.BytesIO();l=int(l*c.get('E',1));Image.open(c['pbr']+f+'.png').convert('RGB').resize((l,l*at.height//at.width),Image.BOX).save(q,'webp',quality=ql,method=6);o[n]=base64.b64encode(q.getvalue()).decode()
+    if 1:q=io.BytesIO();msk.save(q,'webp',lossless=True);o['pl']=base64.b64encode(q.getvalue()).decode();msk.save(k+'_pele.png')
     if c.get('alfa'):o['al']=1
     if c.get('ds'):o['ds']=1
     print(k,'v',o['nv'],'tri',o['ni']//3,'d',len(o['d']),'t',len(o['t']),'pele',len(o.get('pl','')),'nm',len(o.get('nm','')),'rm',len(o.get('rm','')),'cab',o['h'],'pescoço',J['Head'].round(2),'braço',round(float(np.linalg.norm(J['UpperArmR']-J['FistR'])),2));return k,o
@@ -139,4 +146,4 @@ if __name__=='__main__':
     try:prev=json.load(open('novos.json'))
     except Exception:prev={}
     prev.update(n);json.dump(prev,open('novos.json','w'));o={k:prev.get(k,OLD[k]) for k in OLD}
-    open('/tmp/g/src/1m.js','w').write('// ===================== modelos 3D (autores em CREDITOS.md; o supremo tem todos os direitos reservados, veja LICENSE-SUPREMO.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')
+    open(so.path.join(so.path.dirname(so.path.abspath(__file__)),'../src/1m.js'),'w').write('// ===================== modelos 3D (autores em CREDITOS.md; o supremo tem todos os direitos reservados, veja LICENSE-SUPREMO.md), convertidos para um formato compacto =====================\nconst DADOS='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n')
