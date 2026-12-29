@@ -4,7 +4,7 @@ As obras CC BY exigem este crédito. Mantenha a lista aqui e na tela Sobre do jo
 
 ## Modelos dos personagens
 
-Os seis campeões humanoides são de artistas que liberam o trabalho de graça. Reduzimos os modelos, juntamos as texturas, mudamos algumas cores, fechamos as mãos e trocamos o esqueleto.
+Os seis campeões humanoides são de artistas que liberam o trabalho de graça. Reduzimos ou suavizamos os modelos, juntamos e repintamos as texturas, criamos mapas de relevo e brilho, mudamos algumas cores, fechamos as mãos e trocamos o esqueleto.
 
 - Brutus: [Orc](https://opengameart.org/content/orc-3d), de Guillaume "GuieA_7" Englert ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
 - Lyra: [Dark Elf](https://opengameart.org/content/dark-elf-game-ready-and-animated), de Contmike, Danimal e Lamoot ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/))

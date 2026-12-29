@@ -53,18 +53,18 @@ function modelo(k){
 // ---------- skins: recolorem a textura em matiz, saturação e luz ----------
 const IMG={},TXS={},PELE={},RELEVO={};
 const abreImg=t=>{const i=new Image();i.src='data:image/webp;base64,'+t;return i.decode().then(()=>i)};
-const carregaImgs=()=>Promise.all([...Object.keys(DADOS).filter(k=>DADOS[k].rm).flatMap(k=>['nm','rm'].map(x=>abreImg(DADOS[k][x]).then(i=>{(RELEVO[k]||(RELEVO[k]={}))[x]=i}))),...Object.keys(DADOS).filter(k=>DADOS[k].pl).map(k=>abreImg(DADOS[k].pl).then(i=>{PELE[k]=i})),...Object.keys(DADOS).map(k=>abreImg(DADOS[k].t).then(i=>{IMG[k]=i})),...Object.keys(ARMAS3D).map(k=>abreImg(ARMAS3D[k].t).then(i=>montaArma(k,i)))]);
+const carregaImgs=()=>Promise.all([...Object.keys(DADOS).filter(k=>PESADO&&DADOS[k].rm).flatMap(k=>['nm','rm'].map(x=>abreImg(DADOS[k][x]).then(i=>{(RELEVO[k]||(RELEVO[k]={}))[x]=i}))),...Object.keys(DADOS).filter(k=>DADOS[k].pl).map(k=>abreImg(DADOS[k].pl).then(i=>{PELE[k]=i})),...Object.keys(DADOS).map(k=>abreImg(DADOS[k].t).then(i=>{IMG[k]=i})),...Object.keys(ARMAS3D).map(k=>abreImg(ARMAS3D[k].t).then(i=>montaArma(k,i)))]);
 function textura(k,op){
-  const ch=k+(op?JSON.stringify(op):'');if(TXS[ch])return TXS[ch];const I=IMG[k],f=op&&TOQUE&&I.width>512?.5:1,W=I.width*f,H=I.height*f; // no celular a textura recolorida vai pela metade, para abrir rápido
+  const ch=k+(op?JSON.stringify(op):'');if(TXS[ch])return TXS[ch];const I=IMG[k],f=!PESADO&&I.width>1024?.5:op&&TOQUE&&I.width>512?.5:1,W=I.width*f,H=I.height*f; // no celular a textura recolorida vai pela metade, para abrir rápido
 
   return TXS[ch]=tex(tela(W,H,g=>{g.drawImage(I,0,0,W,H);if(!op)return;
     // com op.p a pele fica como está: pela máscara do modelo, quando ele tem, ou pelo tom
-    let P=null;if(op.p&&PELE[k]){const c=tela(W,H,q=>q.drawImage(PELE[k],0,0,W,H));P=c.getContext('2d').getImageData(0,0,W,H).data}
+    let P=null;if(op.p&&PELE[k]){const c=tela(W,H,q=>q.drawImage(PELE[k],0,0,W,H),1);P=c.getContext('2d').getImageData(0,0,W,H).data}
     const im=g.getImageData(0,0,W,H),d=im.data;
-    for(let i=0;i<d.length;i+=4){if(P&&P[i]>127)continue;const r=d[i]/255,v=d[i+1]/255,b=d[i+2]/255,M=max(r,v,b),m=min(r,v,b),D=M-m;let l=(M+m)/2,s=D?D/(1-abs(2*l-1)):0,h=D?(M===r?((v-b)/D+6)%6:M===v?(b-r)/D+2:(r-v)/D+4)/6:0;
+    for(let i=0;i<d.length;i+=4){if(P&&P[i]>127||!(d[i]|d[i+1]|d[i+2]))continue;const r=d[i]/255,v=d[i+1]/255,b=d[i+2]/255,M=max(r,v,b),m=min(r,v,b),D=M-m;let l=(M+m)/2,s=D?D/(1-abs(2*l-1)):0,h=D?(M===r?((v-b)/D+6)%6:M===v?(b-r)/D+2:(r-v)/D+4)/6:0;
       if(op.p&&!P&&h>.02&&h<.13&&s>.22&&l>.5)continue;if(op.H!=null)h=op.H;h=(h+(op.h||0)+1)%1;s=clamp(s*(op.s==null?1:op.s)+(op.s0||0),0,op.smax||1);l=clamp(l*(op.l||1)+(op.l0||0),0,1);
-      const c=(1-abs(2*l-1))*s,x=c*(1-abs(h*6%2-1)),q=l-c/2,t=floor(h*6)%6,z=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][t];d[i]=(z[0]+q)*255;d[i+1]=(z[1]+q)*255;d[i+2]=(z[2]+q)*255}
-    g.putImageData(im,0,0)}));
+      const c=(1-abs(2*l-1))*s,x=c*(1-abs(h*6%2-1)),q=l-c/2,t=floor(h*6)%6,R=t===0||t===5?c:t===1||t===4?x:0,Gr=t===1||t===2?c:t===0||t===3?x:0,B=t===3||t===4?c:t===2||t===5?x:0;d[i]=(R+q)*255;d[i+1]=(Gr+q)*255;d[i+2]=(B+q)*255}
+    g.putImageData(im,0,0)},!!op));
 }
 const MATS={};
 // ---------- metal realista: só para modelos com relevo e rugosidade próprios (nm e rm) ----------
@@ -77,9 +77,13 @@ function reflexo(){
   b(0xfff0d0,9,-6,12,3,5,.2,5);b(0xe8f4ff,3,11,5,-5,.2,6,4);const p=new THREE.PMREMGenerator(rd);REFLEXO=p.fromScene(s,.03).texture;p.dispose();s.traverse(o=>{if(o.isMesh){o.material.dispose();if(o.geometry!==F.b)o.geometry.dispose()}});return REFLEXO}
 function texRelevo(k,x){const ch=k+':'+x;if(TXS[ch])return TXS[ch];const I=RELEVO[k][x],t=tex(tela(I.width,I.height,g=>g.drawImage(I,0,0)));t.colorSpace=THREE.NoColorSpace;return TXS[ch]=t}
 // só as luzes do modelo brilham: na máscara elas valem 255
-function texLuz(k,map){const P=PELE[k],W=P.width,H=P.height;return tex(tela(W,H,g=>{g.drawImage(P,0,0);const m=g.getImageData(0,0,W,H).data;g.drawImage(map.image,0,0,W,H);const im=g.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const q=clamp((m[i]-200)/50,0,1);d[i]*=q;d[i+1]*=q;d[i+2]*=q}g.putImageData(im,0,0)}))}
-function matMetal(k,op,map){const rm=texRelevo(k,'rm');return new THREE.MeshStandardMaterial({map,normalMap:texRelevo(k,'nm'),roughnessMap:rm,metalnessMap:rm,aoMap:rm,roughness:1,metalness:1,aoMapIntensity:.8,envMap:reflexo(),envMapIntensity:1.05,emissive:0xffffff,emissiveMap:texLuz(k,map),emissiveIntensity:op&&op.e?2.6:1.8})}
-function mats(k,op){const ch=k+(op?JSON.stringify(op):'');if(MATS[ch])return MATS[ch];if(op&&!CAMPEOES[k].robo)op={...op,l:op.l==null?1:1+(op.l-1)*.5,s0:(op.s0||0)*.55,smax:.74,e:op.e?.42:0};const map=textura(k,op),cb=DADOS[k].al?{alphaTest:.45,side:THREE.DoubleSide}:DADOS[k].ds?{side:THREE.DoubleSide}:{},n=DADOS[k].rm&&salvo0.graf!=='leve'?matMetal(k,op,map):new THREE.MeshLambertMaterial({...cb,map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:op&&op.e||.22});
+function texLuz(k,map){const P=PELE[k],W=P.width,H=P.height; // 180 é pele que a skin não muda, 255 é luz
+  return tex(tela(W,H,g=>{g.drawImage(P,0,0);const m=g.getImageData(0,0,W,H).data;g.drawImage(map.image,0,0,W,H);const im=g.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const q=clamp((m[i]-200)/50,0,1);d[i]*=q;d[i+1]*=q;d[i+2]*=q}g.putImageData(im,0,0)}))}
+const COM_LUZ={brutus:1,nihil:1}; // humanoides com olhos ou joias acesos na máscara
+function matMetal(k,op,map,cb){const rm=texRelevo(k,'rm');const h=!CAMPEOES[k].robo,aceso=!h||!!(op&&op.e)||COM_LUZ[k],m=new THREE.MeshStandardMaterial({map,normalMap:texRelevo(k,'nm'),roughnessMap:rm,metalnessMap:rm,aoMap:rm,roughness:1,metalness:1,aoMapIntensity:.8,envMap:reflexo(),envMapIntensity:1.05,emissive:aceso?0xffffff:0,emissiveMap:!aceso?null:h&&op&&op.e?map:texLuz(k,map),emissiveIntensity:h&&op&&op.e?op.e:op&&op.e?2.6:1.8,...cb});
+  // luz de recorte: um brilho do céu na beirada, mais forte em cima, que destaca o campeão do fundo
+  if(h){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float bei=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);vec3 cim=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);outgoingLight+=vec3(.55,.72,.9)*bei*(.35+.65*saturate(dot(normal,cim)*.6+.4))*(.12+diffuseColor.rgb)*1.1;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'beirada'}return m}
+function mats(k,op){const ch=k+(op?JSON.stringify(op):'');if(MATS[ch])return MATS[ch];if(op&&!CAMPEOES[k].robo)op={...op,l:op.l==null?1:1+(op.l-1)*.5,s0:(op.s0||0)*.55,smax:.74,e:op.e?.42:0};const map=textura(k,op),cb=DADOS[k].al?{alphaTest:.45,side:THREE.DoubleSide}:DADOS[k].ds?{side:THREE.DoubleSide}:{},n=DADOS[k].rm&&PESADO?matMetal(k,op,map,cb):new THREE.MeshLambertMaterial({...cb,map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:op&&op.e||.22});
   return MATS[ch]={n,dor:new THREE.MeshLambertMaterial({...cb,map,emissive:0xff5030,emissiveIntensity:.8}),some:new THREE.MeshLambertMaterial({map,transparent:true,opacity:.28,depthWrite:false})}}
 // nv: nível do campeão que libera a skin. n: nome, c: troca de cores, a: acessórios, pele: mão na primeira pessoa
 const SKINS={

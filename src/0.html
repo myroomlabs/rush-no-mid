@@ -123,6 +123,7 @@ body:not(.touch) #ctl .t{display:none}.touch .sk kbd{display:none}
 /* paineis */
 .pn{position:fixed;inset:0;background:#06231ff0;overflow:auto;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .pn>div{max-width:940px;margin:auto}
+#movel>div{max-width:560px;min-height:100%;display:grid;gap:14px;align-content:center}
 #loja{background:#06231fee}
 #loja header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #loja h2{font-size:32px}#loja h2 b{font-weight:400;color:var(--mel)}#loja h3{font-size:20px;margin:12px 0 6px}
@@ -250,6 +251,12 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
 </div></div>
 
 <div id="dica" hidden><div><small id="dn"></small><b id="dt"></b></div><button class="bt sec" id="dpula">Pular treino</button></div>
+<div class="pn" id="movel" hidden><div>
+  <h2>Você está no celular</h2>
+  <p>O Rush no Mid foi feito para o navegador do computador. Aqui os gráficos ficam reduzidos para o jogo não travar.</p>
+  <p>Se o seu aparelho aguenta, escolha Alto em Ajustes, Gráfico.</p>
+  <div class="row"><button class="bt" id="mvok">Jogar assim mesmo</button></div>
+</div></div>
 <div class="pn" id="mis" hidden><div>
   <div class="cab"><h2>Missões do dia</h2><button class="bt" id="fmis">Voltar</button></div>
   <p>Mudam toda meia-noite. O XP vai para o campeão que você estiver usando.</p><ul class="ml" id="mil"></ul>
@@ -270,7 +277,7 @@ body:has(#hud:not([hidden])) #fps{right:auto;left:calc(max(8px,env(safe-area-ins
   <div class="cab"><h2>Sobre</h2><button class="bt" id="fsobre">Voltar</button></div>
   <p>Rush no Mid mistura tiro tático com campeões e habilidades. <span class="ver" data-v="Versão "></span>.</p>
   <h3>Modelos dos personagens</h3>
-  <p>Os seis campeões humanoides são de artistas que liberam o trabalho de graça. Reduzimos os modelos, juntamos as texturas, mudamos algumas cores, fechamos as mãos e trocamos o esqueleto.</p>
+  <p>Os seis campeões humanoides são de artistas que liberam o trabalho de graça. Reduzimos ou suavizamos os modelos, juntamos e repintamos as texturas, criamos mapas de relevo e brilho, mudamos algumas cores, fechamos as mãos e trocamos o esqueleto.</p>
   <ul><li>Brutus: <a href="https://opengameart.org/content/orc-3d" target="_blank" rel="noopener">Orc</a>, de Guillaume &quot;GuieA_7&quot; Englert (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)</li><li>Lyra: <a href="https://opengameart.org/content/dark-elf-game-ready-and-animated" target="_blank" rel="noopener">Dark Elf</a>, de Contmike, Danimal e Lamoot (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)</li><li>Orin: <a href="https://opengameart.org/content/dwarf-fixed" target="_blank" rel="noopener">Dwarf fixed</a>, de thecubber, encomendado pela comunidade OpenGameArt.org (http://opengameart.org), com ajustes de Beast (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li><li>Nihil: <a href="https://opengameart.org/content/the-dark-priest" target="_blank" rel="noopener">The Dark Priest</a>, de piacenti (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)</li><li>Kenzo: <a href="https://opengameart.org/content/sinbad-the-ogre" target="_blank" rel="noopener">Sinbad the Ogre</a>, de Zi Ye (omniter) (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)</li><li>Vesper: <a href="https://github.com/Mesh2Motion/mesh2motion-assets/tree/main/3d-models/CC-SA" target="_blank" rel="noopener">Sintel</a>, de Blender Foundation (durian.blender.org) e Ben Dansie, em arquivo do projeto Mesh2Motion (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)</li></ul>
   <p>As versões alteradas dos modelos CC BY-SA continuam sob a mesma licença de cada original.</p>
   <p>As animações, os robôs e o dragão da ilha são de <b>Quaternius</b>, em domínio público (CC0 1.0). Valeu, Quaternius!</p>

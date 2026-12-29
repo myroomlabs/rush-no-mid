@@ -3,6 +3,9 @@
 const QUALI={leve:{px:1,som:0,sm:1024,tufo:.3,alc:.6,hud:1,cas:40,po:.45,fog:.72},medio:{px:1.3,som:1,sm:1024,tufo:.65,alc:.8,hud:1.5,cas:70,po:.75,fog:.88},alto:{px:1.75,som:1,sm:2048,tufo:1,alc:1,hud:2,cas:150,po:1,fog:1}};
 let Q=QUALI.alto;
 const salvo0=(()=>{try{return JSON.parse(localStorage.getItem('rnm.cfg'))||{}}catch(e){return{}}})();
+// trava do celular: lá o jogo começa no gráfico leve, sem relevo nem metal nos campeões; quem quiser escolhe Alto nos Ajustes. Vale ao abrir a página
+const MOVEL=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const PESADO=MOVEL?!!salvo0.movel&&salvo0.graf==='alto':salvo0.graf!=='leve'&&!((salvo0.graf||'auto')==='auto'&&salvo0.grafA==='leve');
 const cv=$('c'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:salvo0.graf!=='leve',powerPreference:'high-performance'});
 rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;rd.shadowMap.autoUpdate=false;rd.autoClear=false;
 const cena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,1,.06,320);cam.rotation.order='YXZ';
@@ -39,7 +42,7 @@ const brilho=(c,op=1)=>bas(c,{transparent:true,opacity:op,blending:THREE.Additiv
 const casco=(c,o={})=>{const m=bas(c,Object.assign({side:THREE.BackSide},o));m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.022;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 fundo=projectionMatrix*(mvPosition-vec4(0.,0.,.16,0.));gl_Position.z=fundo.z/fundo.w*gl_Position.w;')};return m};
 const CASCO=[casco(0x1f8fff),casco(0xff3a1c)],VISTO=casco(0xffcb2e,{depthTest:false,depthWrite:false,transparent:true,opacity:.85});
 
-function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
+function tela(w,h,fn,le){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d',le?{willReadFrequently:true}:undefined),w,h);return c}
 function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 
 // ---------- cenário ----------
