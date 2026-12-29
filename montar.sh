@@ -2,7 +2,7 @@
 # junta src/ num único index.html
 set -e
 cd "$(dirname "$0")/src"
-partes="1.js 1b.js 1c.js 1a.js 1e.js 1v.js 1s.js 1m.js 1d.js 2.js 2b.js 2d.js 2c.js 3.js 4.js 4b.js 4d.js 4e.js 4c.js 4f.js 5.js"
+partes="1.js 1b.js 1c.js 1a.js 1e.js 1v.js 1s.js 1m.js 1d.js 1t.js 2.js 2a.js 2f.js 2b.js 2d.js 2c.js 3.js 4.js 4b.js 4d.js 4e.js 4c.js 4f.js 5.js"
 cat $partes > ../.tudo.js && node --check ../.tudo.js && rm ../.tudo.js
 {
   cat 0.html

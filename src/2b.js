@@ -197,6 +197,6 @@ function boneco(k,time,skin){
   corpo.boundingSphere=ESFERA;top.add(corpo);corpo.bind(sk,I);let cas=null;if(time!=null){cas=new THREE.SkinnedMesh(M.gc,CASCO[time?1:0]);cas.boundingSphere=ESFERA;top.add(cas);cas.bind(sk,I)}
   arma.scale.setScalar(1.38);arma.add(fogo);ossos[M.peito].add(arma);const br=['R','L'].map(l=>{const m=new THREE.Mesh(GARMA.peixeira,MARMA.peixeira.n);m.scale.setScalar(1.3);m.position.copy(M.mao[l][1]);m.visible=false;ossos[M.mao[l][0]].add(m);return m});
   for(const [t,c] of v.a){const costas=t==='capa'||t==='asas'||t==='jato',ch=v.m+t+c,m=new THREE.Mesh(ACG[ch]||(ACG[ch]=monta(AC_[t](CABECA[v.m][0]-(t==='escuros'||t==='grau'?DESCE[v.m]||0:0),CABECA[v.m][1],CABECA[v.m][2],c))),matV),i=costas?M.peito:M.id.Head;m.matrixAutoUpdate=false;m.matrix.copy(M.inv[i]);if(costas&&CAMPEOES[v.m].robo)m.matrix.multiply(M4.makeTranslation(0,.25,.1));ossos[i].add(m);ac.push(m)}
-  const sapo=new THREE.Mesh(SAPO,matV);sapo.visible=false;top.scale.setScalar(v.k);o.add(sapo,top);const g={o,top,M,ossos,sk,corpo,cas,arma,br,fogo,sapo,ac,mt,k,curta:null,esc:v.k};anima(g,{t:0,m:0});return g;
+  const sapo=new THREE.Mesh(SAPO,matV);sapo.visible=false;if(PESADO)for(const m of[corpo,arma,sapo]){projeta(m);m.receiveShadow=true}top.scale.setScalar(v.k);o.add(sapo,top);const g={o,top,M,ossos,sk,corpo,cas,arma,br,fogo,sapo,ac,mt,k,curta:null,esc:v.k};anima(g,{t:0,m:0});return g;
 }
 const soltaBoneco=g=>{cena.remove(g.o);g.sk.dispose()};

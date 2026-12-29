@@ -58,6 +58,7 @@ O Mecha Supremo não vem de pacote: `ferramentas/mecha/mecha.py` desenha o model
 
 ## Versões
 
+- **4.5.0:** cenário refeito nos cinco mapas: casas de pedra com vigas e telhado, colunas e muros com textura de verdade, penhascos esculpidos, grama densa que balança com o vento, árvores com folhas, água com reflexo, céu com nuvens e serra, sol com clarão e sombra dos bonecos. No gráfico leve, uma versão mais simples do mesmo cenário.
 - **4.4.0:** visual novo para Brutus, Lyra, Orin, Nihil, Kenzo e Vesper, refeito no Blender: relevo, metal que reflete, couro, pano, pele e cabelo com brilho próprio, malha mais redonda e luz de recorte. No celular o jogo abre no gráfico leve, com um aviso; quem quiser o visual completo escolhe Alto nos Ajustes e abre o jogo de novo.
 - **4.3.1:** os campeões seguram as armas de verdade: a mão direita fecha na empunhadura e a esquerda apoia embaixo do cano, em cada arma. As ombreiras do Mecha Supremo ficam no lugar quando ele levanta os braços.
 - **4.3.0:** visual realista para o Mecha Supremo: armadura militar com relevo, metal que reflete o ambiente e luzes acesas. No gráfico leve ele usa o material simples.
