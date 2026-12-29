@@ -26,6 +26,12 @@ O Mecha Supremo foi modelado do zero para este jogo, por script no Blender (`fer
 
 Os nomes, as cores das skins, os acessórios e as poses com arma foram feitos para este jogo.
 
+## Texturas do cenário
+
+As doze texturas de chão, pedra, parede, madeira, telha, areia, neve e casca de árvore são do [Poly Haven](https://polyhaven.com/textures), em domínio público ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Mudamos a cor, o contraste e o tamanho (`ferramentas/cenario/texturas.py`): forrest_ground_01, forest_ground_04, grassy_cobblestone, rock_face_03, medieval_blocks_05, large_sandstone_blocks_01, worn_mossy_plasterwall, weathered_brown_planks, clay_roof_tiles_03, sand_01, snow_02 e bark_brown_02.
+
+As construções, as árvores, a grama, a água, o céu e o sol foram feitos para este jogo, em código.
+
 ## Modelos das armas
 
 As armas são de artistas do OpenGameArt. Reduzimos os modelos e as texturas para rodar no celular, mudamos a cor da sniper e pusemos a luneta da M4.

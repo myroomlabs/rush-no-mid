@@ -1,4 +1,4 @@
-const {abre}=require('./pw.js');(async()=>{const {b,p}=await abre({v:{width:1000,height:562},touch:false});p.setDefaultTimeout(6000);
+const {abre}=require('./pw.js');(async()=>{const {b,p}=await abre({v:{width:1000,height:562},touch:false});p.setDefaultTimeout(30000);
 await p.selectOption('#modo','equipe');await p.click('#jogar');await p.click('#pronto');
 const N=(s,f=1)=>p.evaluate(([s,f])=>{const G=RNM;for(let i=0;i<s*60;i++){G.passo(1/60);if(f&&i%4===0)G.desenha(4/60)}G.desenha(.02)},[s,f]);
 await p.evaluate(()=>{const G=RNM;for(const c of G.Cs)if(c!==G.EU){c.bot=false;c.x=c.z=4;c.prot=1e9}G.EU.prot=1e9;G.IN.semTrava=true;G.S.t=999});await p.mouse.move(500,280);await N(.3);

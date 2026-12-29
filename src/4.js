@@ -62,7 +62,7 @@ function novaRodada(){
   soltaTropas();
   HUD.novaRodada();
 }
-function soltaTropas(){for(const time of[0,1])for(let i=0;i<3;i++){const o=new THREE.Mesh(TROPA[time],matV);cena.add(o);Tr.push({time,o,x:BASE.x-1+i*1.2,z:LADO(time)?BASE.s-4-i*1.5:BASE.n+6+i*1.5,y:0,hp:60,at:0,yaw:0,fase:R()*6})}}
+function soltaTropas(){for(const time of[0,1])for(let i=0;i<3;i++){const o=new THREE.Mesh(TROPA[time],matV);o.receiveShadow=true;projeta(o);cena.add(o);Tr.push({time,o,x:BASE.x-1+i*1.2,z:LADO(time)?BASE.s-4-i*1.5:BASE.n+6+i*1.5,y:0,hp:60,at:0,yaw:0,fase:R()*6})}}
 function compra(c,k){const w=ARMAS[k],it=ITENS[k],g=GRAN[k],ac=ACE[k],p=(w||it||g||ac).preco;if(c.ouro<p||(w&&(c.prim===k||c.sec===k))||(it&&c.itens[k])||(g&&c.gran[k])||(ac&&c.ace[k]))return false;c.ouro-=p;if(ac){const at=[c.prim,c.sec].filter(Boolean),p0=at.map(a=>penteDe(c,a));c.ace[k]=1;at.forEach((a,i)=>{if((c.mun[a]||0)>=p0[i])c.mun[a]=penteDe(c,a)});return true}if(g)c.gran[k]=1;else if(w&&w.slot===2){c.sec=k;c.mun[k]=penteDe(c,k);if(!c.prim)c.arma=k}else if(w){if(c.prim)c.ouro+=floor(ARMAS[c.prim].preco/2);c.prim=c.arma=k;c.mun[k]=penteDe(c,k)}else{c.itens[k]=1;if(k==='couraca')c.arm=80}return true}
 function compraBot(c){const g=c.ouro;if(!c.prim){if(g>=4900&&R()<.4)compra(c,pick(['trovao','enxame','rojao']));else if(g>=2700)compra(c,arsenal(c));else if(g>=1200&&R()<.75)compra(c,g>=1900&&R()<.4?'besta':c.k==='brutus'||c.k==='mike'||R()<.3?'bacamarte':'matraca');else if(R()<.4)compra(c,'trabuco')}if(R()<.8)compra(c,'couraca');if(c.ouro>1800)compra(c,pick(['bota','cuia','dente','capacete']));if(c.ouro>900&&R()<.6)compra(c,pick(Object.keys(ACE)));for(let i=0;i<2;i++)if(c.ouro>500&&R()<.6)compra(c,pick(Object.keys(GRAN)))}
 function fimRodada(v,pq){

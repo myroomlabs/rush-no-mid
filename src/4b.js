@@ -150,7 +150,7 @@ function quedaBot(c,dt){if(c.balao)return;const dx=c.cai[0]-c.x,dz=c.cai[1]-c.z,
 function desenhaBR(dt){
   const m=MUNDOS.br;if(mundoK!=='br')return;const X=cam.position.x,Z=cam.position.z;
   // o sol acompanha a pessoa, porque a sombra não cobre a ilha toda
-  if(hypot(sol.target.position.x-X,sol.target.position.z-Z)>14){sol.target.position.set(X,0,Z);sol.position.set(X-26,62,Z+8);S.sombra=1}
+  if(hypot(sol.target.position.x-X,sol.target.position.z-Z)>14)poeSol(X,Z)
   const t=S.agora,z=S.zona;for(const i of S.loot||[])if(i.o){const d=hypot(i.x-X,i.z-Z);i.o.visible=!i.fim&&d<48;if(i.o.visible&&i.t!=='cura'){i.m.rotation.y=t*1.3+i.x}}
   pintaChefe(dt);pintaBalao(dt);if(z){zonaM.position.set(z.x,18,z.z);zonaM.scale.set(max(.01,z.r),40,max(.01,z.r));zonaM.material.map.offset.x=t*.02}
 }
